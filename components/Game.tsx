@@ -11,6 +11,7 @@ import { loadSave, withBest, withClear, withMistake, withoutMistake, writeSave, 
 import storyJson from "@/lib/data/story.json";
 import cheatsheet from "@/lib/data/cheatsheet.json";
 import Diagram from "./Diagram";
+import { buildLessons, type Lesson } from "@/lib/lesson";
 import { BBCode, Explanation } from "./RichText";
 
 type Line = [string, string];
@@ -33,7 +34,7 @@ function speedBonus(secs: number): number {
 }
 const HINT_OFF = "Butuh petunjuk? Klik di sini (serangan berikutnya jadi lemah)";
 
-type Screen = "menu" | "card" | "dialog" | "play" | "result";
+type Screen = "menu" | "card" | "dialog" | "lesson" | "play" | "result";
 type Phase = "gate" | "popup" | "feedback" | "resolved";
 
 interface Run {
@@ -97,6 +98,8 @@ export default function Game() {
   saveRef.current = save;
   const autoNext = useRef<number | null>(null);
   const qStart = useRef(0);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [lessonIdx, setLessonIdx] = useState(0);
   const [removed, setRemoved] = useState<number[]>([]);
 
   const q: Question | null = run ? run.qs[run.idx] : null;
@@ -214,7 +217,17 @@ export default function Game() {
     setScreen("card");
     window.setTimeout(() => {
       setCardStage(null);
-      setDialog({ lines: story.intro[stageId], i: 0, shown: 0, done: () => loadQuestion(runRef.current!) });
+      setDialog({
+        lines: story.intro[stageId], i: 0, shown: 0,
+        done: () => {
+          // Study first: one slide per topic of this chapter (the final mixes every chapter, so it goes straight in).
+          const ls = stageId === "final" ? [] : buildLessons(stageId);
+          if (ls.length === 0) return loadQuestion(runRef.current!);
+          setLessons(ls);
+          setLessonIdx(0);
+          setScreen("lesson");
+        },
+      });
       setScreen("dialog");
     }, 2400);
   }, [loadQuestion]);
@@ -356,6 +369,19 @@ export default function Game() {
     }
   }, []);
 
+  const startHunt = () => {
+    playSfx("select");
+    loadQuestion(runRef.current!);
+  };
+
+  const lessonStep = (dir: number) => {
+    const next = lessonIdx + dir;
+    if (next < 0) return;
+    if (next >= lessons.length) return startHunt();
+    playSfx("blip");
+    setLessonIdx(next);
+  };
+
   // Potion of Revealing: two wrong gates (MCQ) or wrong options (multi) vanish.
   const drinkPotion = () => {
     const r = runRef.current;
@@ -461,6 +487,13 @@ export default function Game() {
       if (dialog && (e.key === " " || e.key === "Enter")) {
         e.preventDefault();
         advanceDialog();
+        return;
+      }
+      if (screen === "lesson") {
+        if (e.key === "ArrowRight" || e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          lessonStep(1);
+        } else if (e.key === "ArrowLeft") lessonStep(-1);
         return;
       }
       if (screen !== "play" || paused || grimoire || typing) return;
@@ -668,6 +701,42 @@ export default function Game() {
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Study slides before the hunt */}
+      {screen === "lesson" && lessons[lessonIdx] && run && (
+        <div className="overlay dim">
+          <div className="lesson panel">
+            <div className="popup-head">
+              <h2>PELAJARAN · {STAGES.find((s) => s.id === run.stageId)?.chapter_label}</h2>
+              <button className="btn ghost sm" onClick={startHunt}>Lewati, langsung berburu »</button>
+            </div>
+            <div className="lesson-dots" aria-label={`Materi ${lessonIdx + 1} dari ${lessons.length}`}>
+              {lessons.map((_, i) => (
+                <button key={i} className={i === lessonIdx ? "on" : i < lessonIdx ? "done" : ""}
+                  onClick={() => setLessonIdx(i)} aria-label={`Materi ${i + 1}`} />
+              ))}
+            </div>
+            <p className="lesson-count">MATERI {lessonIdx + 1} / {lessons.length}</p>
+            <h3 className="lesson-topic">{lessons[lessonIdx].topic}</h3>
+            <Diagram q={lessons[lessonIdx].q} />
+            <div className="explanation">
+              {lessons[lessonIdx].sections.map((s, i) => (
+                <section key={i}>
+                  <h4>{s.title}</h4>
+                  {s.lines.map((l, j) => <p key={j}>{l}</p>)}
+                </section>
+              ))}
+            </div>
+            <div className="lesson-nav">
+              <button className="btn ghost" disabled={lessonIdx === 0} onClick={() => lessonStep(-1)}>‹ Sebelumnya</button>
+              <span>← / → untuk pindah materi</span>
+              <button className="btn primary" onClick={() => lessonStep(1)}>
+                {lessonIdx === lessons.length - 1 ? "Sudah paham, mulai berburu!" : "Berikutnya ›"}
+              </button>
+            </div>
           </div>
         </div>
       )}
