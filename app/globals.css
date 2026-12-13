@@ -229,3 +229,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 .recap-q { margin: 0 0 6px; font-weight: 600; white-space: pre-line; }
 .recap-item .btn { margin-top: 6px; }
 @media (max-width: 760px) { .recap-stats { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- player name ---------- */
+.namecard { width: min(480px, 100%); padding: 30px; text-align: center; border-color: var(--gold); display: flex; flex-direction: column; gap: 10px; }
+.namecard .tag, .namecard .lore { margin: 0; }
+.namecard input { height: 50px; padding: 0 14px; font: inherit; font-size: 20px; text-align: center; color: var(--text); background: #1d1813; border: 1px solid var(--gold); border-radius: 2px; margin: 6px 0 8px; }
+.hunter { margin: 0 0 6px; color: var(--text); display: flex; gap: 10px; justify-content: center; align-items: center; }
+.hunter .linkbtn { color: var(--gold); text-decoration: underline; font-size: 12px; }

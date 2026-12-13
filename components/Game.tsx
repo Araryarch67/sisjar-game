@@ -7,7 +7,7 @@ import {
   STAGES, buildSession, checkShortAnswer, formatCorrectAnswer, letter, stageQuestionCount,
   shuffle, typeLabel, type Question,
 } from "@/lib/quiz";
-import { loadSave, withBest, withClear, withMistake, withoutMistake, writeSave, type SaveData } from "@/lib/save";
+import { DEFAULT_NAME, MAX_NAME, loadSave, withBest, withName, withClear, withMistake, withoutMistake, writeSave, type SaveData } from "@/lib/save";
 import storyJson from "@/lib/data/story.json";
 import cheatsheet from "@/lib/data/cheatsheet.json";
 import Diagram from "./Diagram";
@@ -34,7 +34,7 @@ function speedBonus(secs: number): number {
 }
 const HINT_OFF = "Butuh petunjuk? Klik di sini (serangan berikutnya jadi lemah)";
 
-type Screen = "menu" | "card" | "dialog" | "lesson" | "play" | "recap" | "result";
+type Screen = "name" | "menu" | "card" | "dialog" | "lesson" | "play" | "recap" | "result";
 type Phase = "gate" | "popup" | "feedback" | "resolved";
 
 interface Run {
@@ -102,6 +102,29 @@ export default function Game() {
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [lessonIdx, setLessonIdx] = useState(0);
   const [recapOpen, setRecapOpen] = useState<string | null>(null);
+  const [nameDraft, setNameDraft] = useState("");
+  const playerName = save?.playerName || DEFAULT_NAME;
+  const say = (lines: Line[]): Line[] =>
+    lines.map(([who, text]) => [who, withName(text, saveRef.current?.playerName ?? "")]);
+
+  const submitName = () => {
+    const name = nameDraft.trim().slice(0, MAX_NAME);
+    if (!name) return playSfx("wrong");
+    playSfx("select");
+    const s = { ...saveRef.current!, playerName: name };
+    persist(s);
+    saveRef.current = s;
+    if (s.seenPrologue) return setScreen("menu");
+    // First visit: the prologue plays right after the hunter is named.
+    setDialog({
+      lines: say(story.prologue), i: 0, shown: 0,
+      done: () => {
+        persist({ ...loadSave(), seenPrologue: true });
+        setScreen("menu");
+      },
+    });
+    setScreen("dialog");
+  };
   const [removed, setRemoved] = useState<number[]>([]);
 
   const q: Question | null = run ? run.qs[run.idx] : null;
@@ -119,15 +142,9 @@ export default function Game() {
     const arena = new Arena(hostRef.current!);
     arena.setTheme("ch1", story.theme.ch1);
     arenaRef.current = arena;
-    if (!s.seenPrologue) {
-      setDialog({
-        lines: story.prologue, i: 0, shown: 0,
-        done: () => {
-          persist({ ...loadSave(), seenPrologue: true });
-          setScreen("menu");
-        },
-      });
-      setScreen("dialog");
+    if (!s.playerName) {
+      setNameDraft("");
+      setScreen("name");
     }
     return () => arena.dispose();
   }, [persist]);
@@ -220,7 +237,7 @@ export default function Game() {
     window.setTimeout(() => {
       setCardStage(null);
       setDialog({
-        lines: story.intro[stageId], i: 0, shown: 0,
+        lines: say(story.intro[stageId]), i: 0, shown: 0,
         done: () => {
           // Study first: one slide per topic of this chapter (the final mixes every chapter, so it goes straight in).
           const ls = stageId === "final" ? [] : buildLessons(stageId);
@@ -550,7 +567,7 @@ export default function Game() {
       {showHud && run && theme && (
         <div className="hud">
           <div className="hud-left">
-            <div className="hud-name">ARGA <span>PEMBURU SINYAL</span></div>
+            <div className="hud-name">{playerName.toUpperCase()} <span>PEMBURU SINYAL</span></div>
             <div className="hp">
               {Array.from({ length: MAX_HEARTS }, (_, i) => (
                 <i key={i} className={i < run.hearts ? (run.hearts <= 2 ? "low" : "on") : ""} />
@@ -764,7 +781,8 @@ export default function Game() {
           <div className="dialog-box panel">
             {(() => {
               const [who, txt] = dialog.lines[dialog.i];
-              const sp = story.speakers[who];
+              const base = story.speakers[who];
+              const sp = who === "bit" ? { ...base, name: playerName.toUpperCase() } : base;
               return (
                 <>
                   <div className="portrait" style={{ borderColor: sp.color, color: sp.color }}>{sp.name[0]}</div>
@@ -783,6 +801,25 @@ export default function Game() {
         </div>
       )}
 
+      {/* Name entry: first visit, or "Ganti nama" from the menu */}
+      {screen === "name" && save && (
+        <div className="overlay dim">
+          <form className="namecard panel" onSubmit={(e) => { e.preventDefault(); submitName(); }}>
+            <p className="tag">PEMBURU JALUR LEY</p>
+            <h1 className="title sm">Siapa namamu, Pemburu?</h1>
+            <p className="lore">Nama ini dipakai di cerita, dialog, dan HUD selama perburuan.</p>
+            <input autoFocus value={nameDraft} maxLength={MAX_NAME} placeholder="Ketik namamu..."
+              aria-label="Nama pemain" onChange={(e) => setNameDraft(e.target.value)} />
+            <div className="menu-actions">
+              {save.playerName && <button type="button" className="btn ghost" onClick={() => setScreen("menu")}>Batal</button>}
+              <button type="submit" className="btn primary" disabled={!nameDraft.trim()}>
+                {save.playerName ? "Simpan Nama" : "Mulai Petualangan"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
       {/* Main menu */}
       {screen === "menu" && save && (
         <div className="overlay">
@@ -791,7 +828,11 @@ export default function Game() {
             <p className="tag">PEMBURU JALUR LEY</p>
             <p className="lore">
               Jalur Ley yang menghubungkan seluruh desa dirusak SANG LAG, dan monster lahir dari jalur yang rusak.
-              Kamu Arga, Pemburu Sinyal. Kuasai hukum jaringan, pilih gerbang yang benar, dan buru monsternya.
+              Kamu {playerName}, Pemburu Sinyal. Kuasai hukum jaringan, pilih gerbang yang benar, dan buru monsternya.
+            </p>
+            <p className="hunter">
+              Pemburu: <b>{playerName}</b>
+              <button className="linkbtn" onClick={() => { setNameDraft(playerName); setScreen("name"); }}>Ganti nama</button>
             </p>
             <p className="stats">TOTAL XP: {save.totalXp} · MONSTER DIBURU: {Object.keys(save.cleared).length} / {STAGES.length}</p>
             <div className="stages">
@@ -814,7 +855,7 @@ export default function Game() {
               </button>
               <button className="btn ghost" onClick={() => setGrimoire(cheatsheet[0].id)}>Baca Grimoire Cheatsheet</button>
               <button className="btn ghost" onClick={() => {
-                setDialog({ lines: story.prologue, i: 0, shown: 0, done: () => setScreen("menu") });
+                setDialog({ lines: say(story.prologue), i: 0, shown: 0, done: () => setScreen("menu") });
                 setScreen("dialog");
               }}>Prolog Cerita</button>
             </div>
@@ -880,7 +921,7 @@ export default function Game() {
               return (
                 <>
                   <h1 className={win ? "win" : "lose"}>{win ? `PERBURUAN SUKSES · RANK ${rank}` : "PERBURUAN GAGAL"}</h1>
-                  <p className="sub">{win ? story.victory[bossStage] : story.defeat[bossStage]}</p>
+                  <p className="sub">{withName(win ? story.victory[bossStage] : story.defeat[bossStage], playerName)}</p>
                   {run.newBest && <p className="newbest">★ REKOR BARU! ★</p>}
                   <p className="stats">Skor: {run.score} · Max Streak: x{run.maxStreak} · Jawaban Kilat: {run.fastest}<br />Benar: {run.correct} / {answered} ({acc.toFixed(0)}%)</p>
                   <div className="review">
