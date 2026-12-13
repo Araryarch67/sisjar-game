@@ -486,9 +486,9 @@ export default function Game() {
     persist(s);
   };
 
-  // Music plays during a hunt and follows the mute toggle
+  // Lofi plays while studying and hunting, and follows the mute toggle
   useEffect(() => {
-    if (screen === "play" && !save?.muted) startMusic();
+    if ((screen === "play" || screen === "lesson") && !save?.muted) startMusic();
     if (screen === "menu" || save?.muted) stopMusic();
   }, [screen, save?.muted]);
 
