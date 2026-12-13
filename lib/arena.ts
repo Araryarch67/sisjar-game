@@ -390,6 +390,12 @@ export class Arena {
     this.paused = false;
   }
 
+  // Potion 50:50: the gate sinks away and can no longer be picked.
+  hideGate(i: number) {
+    this.gates[i].root.visible = false;
+    if (this.lane === i) this.lane = -1;
+  }
+
   setLane(i: number) {
     if (this.dashing) return;
     this.lane = i;

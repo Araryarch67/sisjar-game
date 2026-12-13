@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Arena, type Theme } from "@/lib/arena";
-import { playSfx, setMuted } from "@/lib/audio";
+import { playSfx, setMuted, setMusicTension, startMusic, stopMusic } from "@/lib/audio";
 import {
   STAGES, buildSession, checkShortAnswer, formatCorrectAnswer, letter, stageQuestionCount,
   shuffle, typeLabel, type Question,
 } from "@/lib/quiz";
-import { loadSave, withClear, withMistake, withoutMistake, writeSave, type SaveData } from "@/lib/save";
+import { loadSave, withBest, withClear, withMistake, withoutMistake, writeSave, type SaveData } from "@/lib/save";
 import storyJson from "@/lib/data/story.json";
 import cheatsheet from "@/lib/data/cheatsheet.json";
 import Diagram from "./Diagram";
@@ -24,6 +24,13 @@ const story = storyJson as unknown as {
 };
 
 const MAX_HEARTS = 5;
+const START_POTIONS = 2;
+const MAX_POTIONS = 3;
+
+// Up to +50 for a quick answer: full bonus within 6 s, gone after 20 s.
+function speedBonus(secs: number): number {
+  return Math.round(50 * Math.min(1, Math.max(0, (20 - secs) / 14)));
+}
 const HINT_OFF = "Butuh petunjuk? Klik di sini (serangan berikutnya jadi lemah)";
 
 type Screen = "menu" | "card" | "dialog" | "play" | "result";
@@ -42,6 +49,9 @@ interface Run {
   bossHp: number;
   bossMax: number;
   wrong: Question[];
+  potions: number;
+  fastest: number;
+  newBest: boolean;
 }
 
 interface Feedback {
@@ -86,6 +96,8 @@ export default function Game() {
   const saveRef = useRef(save);
   saveRef.current = save;
   const autoNext = useRef<number | null>(null);
+  const qStart = useRef(0);
+  const [removed, setRemoved] = useState<number[]>([]);
 
   const q: Question | null = run ? run.qs[run.idx] : null;
 
@@ -156,6 +168,8 @@ export default function Game() {
   const loadQuestion = useCallback((r: Run) => {
     const question = r.qs[r.idx];
     setPhase("gate");
+    setRemoved([]);
+    qStart.current = performance.now();
     setLaneState(-1);
     setHintUsed(false);
     setShowDiagram(false);
@@ -186,10 +200,11 @@ export default function Game() {
     arenaRef.current!.setTheme(bossStage, story.theme[bossStage]);
     const r: Run = {
       stageId, mistakeMode, qs, idx: 0, hearts: MAX_HEARTS, score: 0, streak: 0, maxStreak: 0,
-      correct: 0, bossHp: qs.length, bossMax: qs.length, wrong: [],
+      correct: 0, bossHp: qs.length, bossMax: qs.length, wrong: [], potions: START_POTIONS, fastest: 0, newBest: false,
     };
     setRun(r);
     setBossTrail(qs.length);
+    setMusicTension(false);
     setPaused(false);
     if (mistakeMode) {
       loadQuestion(r);
@@ -210,6 +225,12 @@ export default function Game() {
     const answered = r.idx + 1;
     const acc = (r.correct / Math.max(1, answered)) * 100;
     const victory = r.hearts > 0;
+    stopMusic();
+    if (!r.mistakeMode && r.score > (saveRef.current!.best[r.stageId] ?? 0)) {
+      persist(withBest(saveRef.current!, r.stageId, r.score));
+      setRun({ ...r, newBest: true });
+      window.setTimeout(() => playSfx("record"), 900);
+    }
     if (victory) {
       if (r.bossHp > 0) arenaRef.current!.bossDefeated();
       playSfx("victory");
@@ -248,11 +269,19 @@ export default function Game() {
       const streak = r.streak + 1;
       const crit = streak >= 3;
       let pts = crit ? 200 : 100;
+      const secs = (performance.now() - qStart.current) / 1000;
+      const fast = hintUsed ? 0 : speedBonus(secs);
       if (hintUsed) pts = Math.floor(pts / 2);
+      const heal = streak % 5 === 0 && r.hearts < MAX_HEARTS;
+      const potion = streak % 4 === 0 && r.potions < MAX_POTIONS;
       const nr: Run = {
         ...r, correct: r.correct + 1, streak, maxStreak: Math.max(r.maxStreak, streak),
-        score: r.score + pts, bossHp: Math.max(0, r.bossHp - 1),
+        score: r.score + pts + fast, bossHp: Math.max(0, r.bossHp - 1),
+        hearts: r.hearts + (heal ? 1 : 0), potions: r.potions + (potion ? 1 : 0),
+        fastest: fast >= 45 ? r.fastest + 1 : r.fastest,
       };
+      setMusicTension(nr.hearts <= 2);
+      if (heal) window.setTimeout(() => playSfx("heal"), 500);
       const last = isOver(nr) && nr.hearts > 0;
       if (last) nr.bossHp = 0;
       setRun(nr);
@@ -271,12 +300,18 @@ export default function Game() {
         arena.bossDefeated();
         flashBanner(`${story.speakers[r.mistakeMode ? "final" : r.stageId].name} BERHASIL DIBURU!`, "var(--gold)");
       } else {
-        flashBanner(`SERANGAN TELAK +${pts}  ·  COMBO x${streak}`, crit ? "var(--gold)" : "var(--green)");
+        const extra = heal ? "  ·  NYAWA PULIH!" : potion ? "  ·  +1 RAMUAN!" : "";
+        const quick = fast >= 45 ? "KILAT" : fast > 0 ? "CEPAT" : "";
+        flashBanner(
+          `SERANGAN TELAK +${pts}${quick ? `  ·  ${quick} +${fast}` : ""}  ·  COMBO x${streak}${extra}`,
+          heal ? "var(--cyan)" : crit ? "var(--gold)" : "var(--green)",
+        );
       }
       autoNext.current = window.setTimeout(() => nextQuestion(), last ? 3400 : 1300);
     } else {
       const nr: Run = { ...r, streak: 0, hearts: Math.max(0, r.hearts - 1), wrong: [...r.wrong, question] };
       setRun(nr);
+      setMusicTension(nr.hearts <= 2);
       arena.bossAttack();
       playSfx("roar");
       window.setTimeout(() => playSfx("wrong"), 250);
@@ -305,8 +340,11 @@ export default function Game() {
     };
   }, [resolve]);
 
+  const removedRef = useRef(removed);
+  removedRef.current = removed;
+
   const chooseLane = useCallback((i: number) => {
-    if (phaseRef.current !== "gate" || !runRef.current) return;
+    if (phaseRef.current !== "gate" || !runRef.current || removedRef.current.includes(i)) return;
     const arena = arenaRef.current!;
     if (arena.lane === i) {
       playSfx("whoosh");
@@ -317,6 +355,24 @@ export default function Game() {
       setLaneState(i);
     }
   }, []);
+
+  // Potion of Revealing: two wrong gates (MCQ) or wrong options (multi) vanish.
+  const drinkPotion = () => {
+    const r = runRef.current;
+    if (!r || !q || r.potions <= 0 || removed.length > 0) return;
+    if (!(phase === "gate" && q.type === "mcq") && !(phase === "popup" && q.type === "multi")) return;
+    const right = q.type === "mcq" ? [Number(q.answer)] : (q.answers ?? []).map(Number);
+    const wrongIdx = shuffle(q.options!.map((_, i) => i).filter((i) => !right.includes(i)));
+    const drop = wrongIdx.slice(0, q.type === "mcq" ? 2 : Math.max(1, wrongIdx.length - 1));
+    if (drop.length === 0) return;
+    playSfx("potion");
+    setRemoved(drop);
+    setRun({ ...r, potions: r.potions - 1 });
+    if (q.type === "mcq") {
+      drop.forEach((i) => arenaRef.current!.hideGate(i));
+      if (drop.includes(lane)) setLaneState(-1);
+    } else setMultiSel((m) => m.filter((i) => !drop.includes(i)));
+  };
 
   const submitPopup = () => {
     if (!q || phase !== "popup") return;
@@ -378,6 +434,12 @@ export default function Game() {
     persist(s);
   };
 
+  // Music plays during a hunt and follows the mute toggle
+  useEffect(() => {
+    if (screen === "play" && !save?.muted) startMusic();
+    if (screen === "menu" || save?.muted) stopMusic();
+  }, [screen, save?.muted]);
+
   // Pausing freezes the runner; it resumes only if a gate was still in progress
   useEffect(() => {
     const arena = arenaRef.current;
@@ -407,10 +469,20 @@ export default function Game() {
         nextQuestion();
         return;
       }
+      if (e.key === "q" || e.key === "Q") {
+        drinkPotion();
+        return;
+      }
       if (phase !== "gate" || q?.type !== "mcq") return;
       const cur = arenaRef.current!.lane;
-      if (["a", "A", "ArrowLeft"].includes(e.key)) chooseLane(cur < 0 ? 1 : Math.max(0, cur - 1));
-      else if (["d", "D", "ArrowRight"].includes(e.key)) chooseLane(cur < 0 ? 2 : Math.min(3, cur + 1));
+      const open = [0, 1, 2, 3].filter((i) => !removed.includes(i));
+      const step = (dir: number) => {
+        if (cur < 0) return chooseLane(dir < 0 ? open[0] : open[open.length - 1]);
+        const next = dir < 0 ? open.filter((i) => i < cur).pop() : open.find((i) => i > cur);
+        if (next !== undefined) chooseLane(next);
+      };
+      if (["a", "A", "ArrowLeft"].includes(e.key)) step(-1);
+      else if (["d", "D", "ArrowRight"].includes(e.key)) step(1);
       else if (["w", "W", " ", "ArrowUp", "Enter"].includes(e.key) && cur >= 0) {
         e.preventDefault();
         chooseLane(cur);
@@ -441,6 +513,10 @@ export default function Game() {
               {Array.from({ length: MAX_HEARTS }, (_, i) => (
                 <i key={i} className={i < run.hearts ? (run.hearts <= 2 ? "low" : "on") : ""} />
               ))}
+            </div>
+            <div className="potions" title="Ramuan Penyingkap (Q): hapus 2 pilihan salah">
+              {Array.from({ length: run.potions }, (_, i) => <i key={i} />)}
+              <span>RAMUAN</span>
             </div>
             {run.streak >= 2 && (
               <div className="combo" key={run.streak}>x{run.streak} <span>COMBO</span></div>
@@ -492,14 +568,19 @@ export default function Game() {
             </div>
             {showDiagram && <Diagram q={q} />}
             <p className="prompt">{q.prompt}</p>
-            <button className="hint" onClick={() => !hintUsed && setHintUsed(true)}>
-              {hintUsed ? `Hint: ${q.hint}` : HINT_OFF}
-            </button>
+            <div className="helpers">
+              <button className="hint" onClick={() => !hintUsed && setHintUsed(true)}>
+                {hintUsed ? `Hint: ${q.hint}` : HINT_OFF}
+              </button>
+              <PotionButton count={run!.potions} used={removed.length > 0} onUse={drinkPotion} />
+            </div>
+            <SpeedBar key={run!.idx} off={hintUsed} />
           </div>
           <div className="lanes panel">
             <div className="lane-grid">
               {q.options!.map((opt, i) => (
-                <button key={i} className={`lane ${lane === i ? "selected" : ""}`} onClick={() => chooseLane(i)}>
+                <button key={i} className={`lane ${lane === i ? "selected" : ""} ${removed.includes(i) ? "gone" : ""}`}
+                  disabled={removed.includes(i)} onClick={() => chooseLane(i)}>
                   <b>[{letter(i)}]</b> {opt}
                 </button>
               ))}
@@ -529,14 +610,19 @@ export default function Game() {
 
             {phase === "popup" && (
               <>
-                <button className="hint" onClick={() => !hintUsed && setHintUsed(true)}>
-                  {hintUsed ? `Hint: ${q.hint}` : HINT_OFF}
-                </button>
+                <div className="helpers">
+                  <button className="hint" onClick={() => !hintUsed && setHintUsed(true)}>
+                    {hintUsed ? `Hint: ${q.hint}` : HINT_OFF}
+                  </button>
+                  {q.type === "multi" && <PotionButton count={run!.potions} used={removed.length > 0} onUse={drinkPotion} />}
+                </div>
+                <SpeedBar key={`${run!.idx}-popup`} off={hintUsed} />
                 {q.type === "multi" && (
                   <div className="answers">
                     <p className="instr">Pilih SEMUA jawaban yang benar:</p>
                     {q.options!.map((opt, i) => (
-                      <button key={i} className={`opt ${multiSel.includes(i) ? "selected" : ""}`} onClick={() => toggleMulti(i)}>
+                      <button key={i} className={`opt ${multiSel.includes(i) ? "selected" : ""} ${removed.includes(i) ? "gone" : ""}`}
+                        disabled={removed.includes(i)} onClick={() => toggleMulti(i)}>
                         <span className="check">{multiSel.includes(i) ? "✓" : ""}</span> {opt}
                       </button>
                     ))}
@@ -639,6 +725,7 @@ export default function Game() {
                     <span className="st-top">{st.chapter_label} · {story.theme[st.id].region} · {rank ? `RANK ${rank}` : `${stageQuestionCount(st.id)} soal`}</span>
                     <span className="st-boss">{story.speakers[st.id].name}</span>
                     <span className="st-sub">{st.subtitle}</span>
+                    {save.best[st.id] ? <span className="st-best">Rekor skor: {save.best[st.id]}</span> : null}
                   </button>
                 );
               })}
@@ -671,7 +758,8 @@ export default function Game() {
                 <>
                   <h1 className={win ? "win" : "lose"}>{win ? `PERBURUAN SUKSES · RANK ${rank}` : "PERBURUAN GAGAL"}</h1>
                   <p className="sub">{win ? story.victory[bossStage] : story.defeat[bossStage]}</p>
-                  <p className="stats">Skor: {run.score} · Max Streak: x{run.maxStreak}<br />Benar: {run.correct} / {answered} ({acc.toFixed(0)}%)</p>
+                  {run.newBest && <p className="newbest">★ REKOR BARU! ★</p>}
+                  <p className="stats">Skor: {run.score} · Max Streak: x{run.maxStreak} · Jawaban Kilat: {run.fastest}<br />Benar: {run.correct} / {answered} ({acc.toFixed(0)}%)</p>
                   <div className="review">
                     {run.wrong.length === 0 ? <p>Tanpa satu pun jawaban salah. Sempurna!</p> : (
                       <>
@@ -728,6 +816,24 @@ export default function Game() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function PotionButton({ count, used, onUse }: { count: number; used: boolean; onUse: () => void }) {
+  return (
+    <button className="btn potion sm" disabled={count <= 0 || used} onClick={onUse}>
+      {used ? "Ramuan terpakai" : `Ramuan Penyingkap 50:50 (${count}) · Q`}
+    </button>
+  );
+}
+
+// Drains over the window in which a fast answer still earns bonus points.
+function SpeedBar({ off }: { off: boolean }) {
+  return (
+    <div className={`speedbar ${off ? "off" : ""}`} aria-hidden>
+      <i />
+      <span>{off ? "Bonus kilat hangus (pakai hint)" : "BONUS KILAT"}</span>
     </div>
   );
 }

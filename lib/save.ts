@@ -5,13 +5,14 @@ export interface SaveData {
   mistakes: string[];
   seenPrologue: boolean;
   muted: boolean;
+  best: Record<string, number>;
 }
 
 const KEY = "packet-quest-save-v1";
 const RANK_ORDER: Record<string, number> = { S: 4, A: 3, B: 2, C: 1 };
 
 export function loadSave(): SaveData {
-  const empty: SaveData = { totalXp: 0, cleared: {}, mistakes: [], seenPrologue: false, muted: false };
+  const empty: SaveData = { totalXp: 0, cleared: {}, mistakes: [], seenPrologue: false, muted: false, best: {} };
   if (typeof window === "undefined") return empty;
   try {
     return { ...empty, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
@@ -36,4 +37,9 @@ export function withClear(s: SaveData, stageId: string, rank: string): SaveData 
   const prev = s.cleared[stageId];
   if (prev && (RANK_ORDER[prev] ?? 0) >= (RANK_ORDER[rank] ?? 0)) return s;
   return { ...s, cleared: { ...s.cleared, [stageId]: rank } };
+}
+
+export function withBest(s: SaveData, stageId: string, score: number): SaveData {
+  if ((s.best[stageId] ?? 0) >= score) return s;
+  return { ...s, best: { ...s.best, [stageId]: score } };
 }
