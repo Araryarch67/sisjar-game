@@ -12,7 +12,7 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #0b0a09; color: var(--text); overflow: hidden; }
-body { font-family: var(--font-body), system-ui, sans-serif; font-size: 15px; line-height: 1.45; }
+body { font-family: var(--font-nerd), ui-monospace, monospace; font-size: 15px; line-height: 1.45; }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: 0.45; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -49,7 +49,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 .badges { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .spacer { flex: 1; }
 .row-end { display: flex; justify-content: flex-end; margin-top: 14px; }
-.title { font-family: var(--font-title), serif; letter-spacing: 0.08em; text-align: center; margin: 0; font-size: 44px; color: #fff; }
+.title { font-family: var(--font-nerd), monospace; letter-spacing: 0.08em; text-align: center; margin: 0; font-size: 44px; color: #fff; }
 .title.sm { font-size: 30px; }
 
 .overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; z-index: 20; }
@@ -60,24 +60,24 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 .hud button { pointer-events: auto; }
 .hud-left, .hud-right { width: 240px; }
 .hud-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-.hud-name { font-family: var(--font-title), serif; font-weight: 700; font-size: 18px; letter-spacing: 0.06em; }
+.hud-name { font-family: var(--font-nerd), monospace; font-weight: 700; font-size: 18px; letter-spacing: 0.06em; }
 .hud-name span { font-size: 11px; color: #d8cfbd; margin-left: 6px; }
 .hp { display: flex; gap: 3px; margin-top: 4px; }
 .hp i { width: 34px; height: 8px; background: rgba(20, 18, 16, 0.75); border: 1px solid rgba(0, 0, 0, 0.6); }
 .hp i.on { background: #8fc46a; border-bottom: 2px solid #4f7a34; }
 .hp i.low { background: #d9533c; }
-.combo { font-family: var(--font-title), serif; font-size: 28px; font-weight: 700; color: var(--gold); animation: pop 0.25s ease-out; margin-top: 4px; }
+.combo { font-family: var(--font-nerd), monospace; font-size: 28px; font-weight: 700; color: var(--gold); animation: pop 0.25s ease-out; margin-top: 4px; }
 .combo span { font-size: 12px; letter-spacing: 0.1em; }
 .hud-center { flex: 1; max-width: 620px; text-align: center; }
 .hud-region { font-size: 11px; letter-spacing: 0.25em; color: var(--gold); font-weight: 700; }
-.hud-boss { font-family: var(--font-title), serif; font-size: 22px; font-weight: 700; letter-spacing: 0.08em; }
+.hud-boss { font-family: var(--font-nerd), monospace; font-size: 22px; font-weight: 700; letter-spacing: 0.08em; }
 .bossbar { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .bossbar .cap { width: 9px; height: 9px; background: #221c14; border: 1px solid var(--gold); transform: rotate(45deg); }
 .bossbar .track { position: relative; flex: 1; height: 10px; background: rgba(15, 12, 10, 0.85); border: 1px solid rgba(0, 0, 0, 0.7); }
 .bossbar .trail, .bossbar .fill { position: absolute; inset: 0 auto 0 0; transition: width 0.5s ease; }
 .bossbar .trail { background: #f0d29a; }
 .bossbar .fill { background: #a3241c; border-top: 2px solid #e0503c; transition: width 0.15s; }
-.hud-count { font-family: var(--font-title), serif; font-size: 24px; font-weight: 700; }
+.hud-count { font-family: var(--font-nerd), monospace; font-size: 24px; font-weight: 700; }
 .hud-count span { font-size: 12px; letter-spacing: 0.1em; }
 .hud-score { color: var(--gold); font-weight: 700; letter-spacing: 0.08em; }
 
@@ -95,7 +95,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 /* ---------- popup / feedback ---------- */
 .popup { width: min(780px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; padding: 22px 24px; border-color: var(--gold); animation: rise 0.25s ease-out; }
 .popup-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.popup-head h2 { font-family: var(--font-title), serif; letter-spacing: 0.12em; font-size: 20px; margin: 0; color: var(--cyan); }
+.popup-head h2 { font-family: var(--font-nerd), monospace; letter-spacing: 0.12em; font-size: 20px; margin: 0; color: var(--cyan); }
 .diagram { width: 100%; display: block; margin-top: 12px; border-radius: 2px; }
 .answers { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .instr { color: var(--cyan); margin: 0; }
@@ -106,7 +106,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 .short { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
 .short input { flex: 1; height: 48px; padding: 0 14px; font: inherit; font-size: 17px; color: var(--text); background: #1d1813; border: 1px solid var(--gold); border-radius: 2px; }
 .feedback { margin-top: 16px; padding: 16px 18px; background: rgba(56, 18, 13, 0.9); border: 1px solid var(--red); border-radius: 2px; }
-.feedback h3 { font-family: var(--font-title), serif; color: var(--red); letter-spacing: 0.1em; margin: 0 0 10px; font-size: 16px; text-transform: uppercase; }
+.feedback h3 { font-family: var(--font-nerd), monospace; color: var(--red); letter-spacing: 0.1em; margin: 0 0 10px; font-size: 16px; text-transform: uppercase; }
 .your, .right { white-space: pre-line; margin: 4px 0; color: #e8c977; }
 .your { color: #f0a090; }
 .explanation section { margin-top: 12px; }
@@ -123,11 +123,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 .stage { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; background: rgba(28, 25, 21, 0.95); border: 1px solid var(--bronze); border-left: 4px solid; border-radius: 2px; }
 .stage:hover { background: #2a231a; }
 .st-top { font-size: 13px; color: #d8cfbd; }
-.st-boss { font-family: var(--font-title), serif; font-weight: 700; letter-spacing: 0.04em; }
+.st-boss { font-family: var(--font-nerd), monospace; font-weight: 700; letter-spacing: 0.04em; }
 .st-sub { font-size: 13px; color: var(--muted); }
 .menu-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .result { width: min(620px, 100%); padding: 28px; text-align: center; border-color: var(--gold); max-height: calc(100vh - 40px); overflow-y: auto; }
-.result h1 { font-family: var(--font-title), serif; letter-spacing: 0.1em; margin: 0 0 8px; }
+.result h1 { font-family: var(--font-nerd), monospace; letter-spacing: 0.1em; margin: 0 0 8px; }
 .result h1.win { color: var(--gold); }
 .result h1.lose { color: var(--red); }
 .result .sub { color: var(--muted); }
@@ -150,16 +150,16 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 .letterbox.on { height: 9vh; }
 .vignette { position: absolute; inset: 0; pointer-events: none; z-index: 4; opacity: 0; box-shadow: inset 0 0 180px 40px rgba(200, 20, 10, 0.9); }
 .vignette.hurt { animation: hurt 0.7s ease-out; }
-.banner { position: absolute; top: 40%; left: 0; right: 0; text-align: center; font-family: var(--font-title), serif; font-size: clamp(16px, 3vw, 30px); font-weight: 700; letter-spacing: 0.1em; padding: 0 16px; text-shadow: 0 2px 8px #000; z-index: 8; pointer-events: none; animation: banner 1.6s ease-out forwards; }
-.dmg { position: absolute; transform: translate(-50%, -50%); font-family: var(--font-title), serif; font-size: 40px; font-weight: 700; color: #fff; text-shadow: 0 0 6px #000, 0 2px 0 #7a2a18; z-index: 8; pointer-events: none; animation: dmg 1s ease-out forwards; }
+.banner { position: absolute; top: 40%; left: 0; right: 0; text-align: center; font-family: var(--font-nerd), monospace; font-size: clamp(16px, 3vw, 30px); font-weight: 700; letter-spacing: 0.1em; padding: 0 16px; text-shadow: 0 2px 8px #000; z-index: 8; pointer-events: none; animation: banner 1.6s ease-out forwards; }
+.dmg { position: absolute; transform: translate(-50%, -50%); font-family: var(--font-nerd), monospace; font-size: 40px; font-weight: 700; color: #fff; text-shadow: 0 0 6px #000, 0 2px 0 #7a2a18; z-index: 8; pointer-events: none; animation: dmg 1s ease-out forwards; }
 .regioncard { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; z-index: 16; animation: card 2.4s ease forwards; pointer-events: none; }
 .regioncard p { color: var(--gold); letter-spacing: 0.25em; font-weight: 700; margin: 0; }
-.regioncard h1 { font-family: var(--font-title), serif; font-size: 64px; margin: 4px 0 0; letter-spacing: 0.08em; text-shadow: 0 4px 16px #000; }
+.regioncard h1 { font-family: var(--font-nerd), monospace; font-size: 64px; margin: 4px 0 0; letter-spacing: 0.08em; text-shadow: 0 4px 16px #000; }
 .dialog { position: absolute; inset: 0; z-index: 18; display: flex; align-items: flex-end; justify-content: center; padding: 0 20px calc(9vh + 18px); cursor: pointer; }
 .dialog-box { width: min(900px, 100%); padding: 18px 20px; display: flex; gap: 18px; align-items: flex-start; }
-.portrait { width: 84px; height: 84px; flex: none; border: 2px solid; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-title), serif; font-size: 40px; font-weight: 700; background: radial-gradient(circle, rgba(255,255,255,0.08), rgba(0,0,0,0.3)); }
+.portrait { width: 84px; height: 84px; flex: none; border: 2px solid; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-nerd), monospace; font-size: 40px; font-weight: 700; background: radial-gradient(circle, rgba(255,255,255,0.08), rgba(0,0,0,0.3)); }
 .dialog-body { flex: 1; }
-.speaker { font-family: var(--font-title), serif; font-weight: 700; letter-spacing: 0.1em; }
+.speaker { font-family: var(--font-nerd), monospace; font-weight: 700; letter-spacing: 0.1em; }
 .dialog-body p { margin: 6px 0 10px; font-size: 16px; min-height: 48px; }
 .dialog-foot { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; }
 
@@ -199,7 +199,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 .speedbar.off i { animation: none; transform: scaleX(0); }
 .speedbar.off span { color: var(--muted); }
 .st-best { font-size: 12px; color: var(--gold); }
-.newbest { font-family: var(--font-title), serif; color: var(--gold); font-size: 22px; letter-spacing: 0.15em; margin: 0 0 4px; animation: pop 0.5s ease-out, glow 1.4s ease-in-out infinite alternate; }
+.newbest { font-family: var(--font-nerd), monospace; color: var(--gold); font-size: 22px; letter-spacing: 0.15em; margin: 0 0 4px; animation: pop 0.5s ease-out, glow 1.4s ease-in-out infinite alternate; }
 @keyframes drain { to { transform: scaleX(0); } }
 @keyframes glow { from { text-shadow: 0 0 4px rgba(255, 210, 76, 0.3); } to { text-shadow: 0 0 18px rgba(255, 210, 76, 0.9); } }
 
@@ -210,7 +210,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 .lesson-dots button.done { background: #4f7a6f; }
 .lesson-dots button.on { background: var(--cyan); }
 .lesson-count { margin: 14px 0 0; font-size: 11px; letter-spacing: 0.2em; color: var(--muted); }
-.lesson-topic { font-family: var(--font-title), serif; font-size: 24px; margin: 2px 0 0; color: var(--gold); letter-spacing: 0.04em; }
+.lesson-topic { font-family: var(--font-nerd), monospace; font-size: 24px; margin: 2px 0 0; color: var(--gold); letter-spacing: 0.04em; }
 .lesson .explanation { font-size: 16px; }
 .lesson .explanation h4 { color: var(--cyan); }
 .lesson-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; }
@@ -219,7 +219,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 
 /* ---------- defeat recap ---------- */
 .recap { width: min(820px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; padding: 26px; border-color: var(--red); animation: rise-c 0.3s ease-out; }
-.recap h1 { font-family: var(--font-title), serif; color: var(--red); letter-spacing: 0.1em; text-align: center; margin: 0 0 6px; font-size: 26px; }
+.recap h1 { font-family: var(--font-nerd), monospace; color: var(--red); letter-spacing: 0.1em; text-align: center; margin: 0 0 6px; font-size: 26px; }
 .recap .sub { color: var(--muted); text-align: center; margin: 0 0 14px; }
 .recap-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
 .recap-stats span { text-align: center; padding: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--bronze); font-size: 12px; color: var(--muted); }

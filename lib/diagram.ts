@@ -11,8 +11,20 @@ const C = {
 type Ctx = CanvasRenderingContext2D;
 let t = 0;
 
-function text(g: Ctx, x: number, y: number, s: string, col: string, size = 11) {
-  g.font = `600 ${size}px "Noto Sans", system-ui, sans-serif`;
+// next/font gives the Nerd Font a generated family name, so read it from the page.
+let family = "";
+function fontFamily(): string {
+  family ||= getComputedStyle(document.body).fontFamily || "monospace";
+  return family;
+}
+
+function text(g: Ctx, x: number, y: number, s: string, col: string, size = 11, maxW = 0) {
+  g.font = `600 ${size}px ${fontFamily()}`;
+  if (maxW) {
+    // Monospace runs wide: shrink a label until its longest line fits the box.
+    const widest = Math.max(...s.split("\n").map((ln) => g.measureText(ln).width));
+    if (widest > maxW) g.font = `600 ${Math.max(7, (size * maxW) / widest)}px ${fontFamily()}`;
+  }
   g.fillStyle = col;
   g.textAlign = "center";
   g.textBaseline = "middle";
@@ -94,7 +106,7 @@ function device(g: Ctx, cx: number, cy: number, kind: string, col: string) {
 function boxLabel(g: Ctx, x: number, y: number, w: number, h: number, label: string,
   border = C.cyan, fill = C.box, textCol = C.white) {
   rect(g, x, y, w, h, fill, border);
-  text(g, x + w / 2, y + h / 2, label, textCol, 11);
+  text(g, x + w / 2, y + h / 2, label, textCol, 11, w - 8);
   const kind = deviceKind(label);
   if (kind && y >= 30) device(g, x + w / 2, y - 14, kind, border);
 }

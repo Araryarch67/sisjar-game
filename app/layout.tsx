@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
-import { Cinzel, Noto_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const title = Cinzel({ variable: "--font-title", subsets: ["latin"], weight: ["600", "700"] });
-const body = Noto_Sans({ variable: "--font-body", subsets: ["latin"], weight: ["400", "600", "700"] });
+// JetBrainsMono Nerd Font (Nerd Fonts v3.5.1, OFL), subset to Latin + symbols + Nerd icons.
+const nerd = localFont({
+  variable: "--font-nerd",
+  display: "swap",
+  src: [
+    { path: "./fonts/JetBrainsMonoNerdFont-Regular.woff2", weight: "400" },
+    { path: "./fonts/JetBrainsMonoNerdFont-SemiBold.woff2", weight: "600" },
+    { path: "./fonts/JetBrainsMonoNerdFont-Bold.woff2", weight: "700" },
+  ],
+});
 
 export const metadata: Metadata = {
   title: "Packet Quest: Pemburu Jalur Ley",
@@ -12,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={`${title.variable} ${body.variable}`}>
+    <html lang="id" className={nerd.variable}>
       <body>{children}</body>
     </html>
   );
