@@ -1,0 +1,46 @@
+[
+  {
+    "boss_atk": 16,
+    "boss_hp": 220,
+    "boss_name": "THE BOTTLENECK GOLEM",
+    "chapter_label": "CHAPTER 1",
+    "desc": "Delay (d_trans, d_prop), Store-and-Forward, Traffic Intensity, Circuit vs Packet, Protocol Stack, dan Network Security.",
+    "id": "ch1",
+    "lv": "LV.1",
+    "std_count": 12,
+    "subtitle": "Network Core, Delay, Throughput & Security"
+  },
+  {
+    "boss_atk": 18,
+    "boss_hp": 240,
+    "boss_name": "THE RESOLVER WRAITH",
+    "chapter_label": "CHAPTER 2",
+    "desc": "HTTP Fetch Time, Conditional GET, Accept-Language q-value, Cookies, Web Cache, MIME, DNS Caching, dan TCP/UDP Socket.",
+    "id": "ch2",
+    "lv": "LV.2",
+    "std_count": 12,
+    "subtitle": "Application Layer: HTTP, DNS, MIME & Socket"
+  },
+  {
+    "boss_atk": 20,
+    "boss_hp": 260,
+    "boss_name": "THE CONGESTION DRAGON",
+    "chapter_label": "CHAPTER 3",
+    "desc": "Demux 2-tuple vs 4-tuple, Checksum, RDT, Sliding Window, RFC 5681 ACK, EstimatedRTT/DevRTT, Tahoe vs Reno, dan TCP Fairness.",
+    "id": "ch3",
+    "lv": "LV.3",
+    "std_count": 12,
+    "subtitle": "Transport Layer: RDT, TCP ACK, RTT & Reno"
+  },
+  {
+    "boss_atk": 22,
+    "boss_hp": 320,
+    "boss_name": "THE OVERLORD OF RFC",
+    "chapter_label": "FINAL BOSS",
+    "desc": "Gabungan soal acak dari seluruh Chapter 1, 2 & 3 dengan fokus hitungan cepat dan soal jebakan ujian!",
+    "id": "final",
+    "lv": "BOSS",
+    "std_count": 15,
+    "subtitle": "Ujian Campuran Ch 1–3 + Anti-Jebakan"
+  }
+]

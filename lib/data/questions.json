@@ -1,0 +1,1798 @@
+[
+  {
+    "answers": [
+      "1",
+      "1.0"
+    ],
+    "chapter": "ch1",
+    "crit_sec": 35.0,
+    "explanation": "KONSEP: Transmission delay (d_trans) = waktu untuk 'mendorong' SELURUH bit paket ke kabel. Rumusnya d_trans = L / R (L = ukuran paket dalam bit, R = kecepatan link dalam bit/detik).\n\nLANGKAH:\n1) Ubah byte ke bit: L = 1.500 byte x 8 = 12.000 bit.\n2) Ubah Mbps ke bps: R = 12 Mbps = 12 x 10^6 = 12.000.000 bps.\n3) d_trans = 12.000 / 12.000.000 = 0,001 detik.\n4) Ubah ke ms: 0,001 s x 1000 = 1 ms.\n\nJEBAKAN: Kalau lupa dikali 8, hasilnya 0,125 ms. Kalau lupa ubah ke ms, hasilnya 0,001.\n\nTIPS INGAT: d_trans tergantung ukuran paket & lebar 'pintu' link, BUKAN jarak.",
+    "hint": "Ingat: 1 byte = 8 bits, 1 Mbps = 10^6 bps, 1 s = 1000 ms.",
+    "id": "ch1_01",
+    "level": 1,
+    "numeric": true,
+    "prompt": "Paket berukuran 1.500 byte dikirim melewati link berkecepatan 12 Mbps.\nHitung transmission delay (d_trans) dalam satuan ms!",
+    "tolerance": 0.01,
+    "topic": "Transmission Delay",
+    "trap": true,
+    "type": "short",
+    "unit": "ms"
+  },
+  {
+    "answers": [
+      "10",
+      "10.0"
+    ],
+    "chapter": "ch1",
+    "crit_sec": 35.0,
+    "explanation": "KONSEP: Propagation delay (d_prop) = waktu yang dibutuhkan SATU bit untuk merambat dari ujung ke ujung kabel. Rumusnya d_prop = d / s (d = jarak dalam meter, s = kecepatan rambat sinyal dalam m/s).\n\nLANGKAH:\n1) Ubah km ke meter: d = 2.000 km = 2.000 x 1.000 = 2 x 10^6 m.\n2) d_prop = (2 x 10^6) / (2 x 10^8) = 10^-2 = 0,01 detik.\n3) Ubah ke ms: 0,01 x 1000 = 10 ms.\n\nBEDAKAN: d_prop TIDAK tergantung ukuran paket atau bandwidth. Link 1 Gbps dan 1 Mbps sepanjang 2.000 km punya d_prop yang sama.\n\nTIPS INGAT: 'Prop' = perjalanan. Makin jauh, makin lama.",
+    "hint": "Konversi km ke meter terlebih dahulu (1 km = 10^3 m).",
+    "id": "ch1_02",
+    "level": 1,
+    "numeric": true,
+    "prompt": "Dua router terpisah jarak 2.000 km dengan kecepatan rambat sinyal s = 2 x 10^8 m/s.\nBerapa propagation delay (d_prop) dalam ms?",
+    "tolerance": 0.01,
+    "topic": "Propagation Delay",
+    "trap": false,
+    "type": "short",
+    "unit": "ms"
+  },
+  {
+    "answers": [
+      "7",
+      "7.0"
+    ],
+    "chapter": "ch1",
+    "crit_sec": 35.0,
+    "explanation": "KONSEP: Store-and-forward = router harus menerima SELURUH paket dulu sebelum mulai meneruskannya. Jadi paket 'ditransmisikan ulang' di setiap link, dan d_trans tiap link DIJUMLAHKAN.\n\nLANGKAH:\n1) L = 10 kbit = 10.000 bit.\n2) Link 1: 10.000 / 2.000.000 = 0,005 s = 5 ms.\n3) Router menunggu paket utuh, lalu mengirim ke Link 2.\n4) Link 2: 10.000 / 5.000.000 = 0,002 s = 2 ms.\n5) Total d_trans = 5 + 2 = 7 ms.\n\nRUMUS UMUM: Total = jumlah dari L / R_i untuk semua link.\n\nBEDAKAN dengan soal throughput/pipelining: kalau file dipecah jadi banyak paket yang mengalir bersamaan, yang menentukan adalah link paling lambat (min), bukan jumlah.",
+    "hint": "Rumus store-and-forward: sum(L / R_i).",
+    "id": "ch1_03",
+    "level": 2,
+    "numeric": true,
+    "prompt": "Paket berukuran L = 10 kbit melewati 2 link seri (1 router di tengah) dengan R1 = 2 Mbps dan R2 = 5 Mbps.\nBerapa total transmission delay (store-and-forward) dalam ms?",
+    "tolerance": 0.01,
+    "topic": "Store-and-Forward",
+    "trap": false,
+    "type": "short",
+    "unit": "ms"
+  },
+  {
+    "answers": [
+      "0.8",
+      "0.80"
+    ],
+    "chapter": "ch1",
+    "crit_sec": 35.0,
+    "explanation": "KONSEP: Traffic Intensity I = (L x a) / R mengukur seberapa 'penuh' sebuah link.\n- L x a = jumlah bit yang DATANG per detik.\n- R = jumlah bit yang bisa DIKIRIM per detik.\n\nLANGKAH:\n1) Bit datang per detik = 8.000 bit x 500 paket/s = 4.000.000 bps.\n2) R = 5 Mbps = 5.000.000 bps.\n3) I = 4.000.000 / 5.000.000 = 0,8.\n\nARTINYA: Link sibuk 80% dari waktunya. Karena I < 1, antrean masih stabil, tapi queuing delay sudah mulai terasa (makin dekat ke 1, makin parah).\n\nTIPS INGAT: I < 1 aman, I mendekati 1 delay meledak, I > 1 antrean tumbuh tanpa batas.",
+    "hint": "Gunakan rumus I = (L * a) / R.",
+    "id": "ch1_04",
+    "level": 2,
+    "numeric": true,
+    "prompt": "Ukuran paket L = 8.000 bits, arrival rate a = 500 packets/s, dan link rate R = 5 Mbps.\nBerapa nilai Traffic Intensity (I)?",
+    "tolerance": 0.01,
+    "topic": "Traffic Intensity",
+    "trap": false,
+    "type": "short",
+    "unit": "(rasio)"
+  },
+  {
+    "answers": [
+      "25",
+      "25.0"
+    ],
+    "chapter": "ch1",
+    "crit_sec": 25.0,
+    "explanation": "KONSEP: Pada jalur seri, throughput end-to-end dibatasi oleh link PALING LAMBAT (bottleneck). Data tidak bisa mengalir lebih cepat dari 'pipa' tersempitnya.\n\nLANGKAH:\nThroughput = min(R1, R2, R3) = min(100, 25, 50) = 25 Mbps.\n\nANALOGI: Air dari pipa besar (100) masuk ke pipa kecil (25), lalu ke pipa sedang (50). Yang keluar di ujung tetap hanya sebanyak yang lolos dari pipa kecil = 25.\n\nJEBAKAN: Throughput BUKAN rata-rata (58,3) dan BUKAN jumlah (175).",
+    "hint": "Throughput seri selalu dibatasi oleh bottleneck link.",
+    "id": "ch1_05",
+    "level": 1,
+    "numeric": true,
+    "prompt": "Sebuah jalur seri terdiri dari 3 link: R1 = 100 Mbps, R2 = 25 Mbps, dan R3 = 50 Mbps.\nBerapa throughput end-to-end jalur tersebut dalam Mbps?",
+    "tolerance": 0.01,
+    "topic": "Throughput Seri",
+    "trap": false,
+    "type": "short",
+    "unit": "Mbps"
+  },
+  {
+    "answers": [
+      "15",
+      "15.0"
+    ],
+    "chapter": "ch1",
+    "crit_sec": 35.0,
+    "explanation": "KONSEP: Throughput per pasang dibatasi link paling lambat yang DILEWATI pasangan itu. Tapi hati-hati: hanya link yang DIBAGI yang perlu dibagi jumlah pengguna.\n\nLANGKAH:\n1) Link server R_s = 40 Mbps: milik sendiri tiap server (tidak dibagi).\n2) Link client R_c = 20 Mbps: milik sendiri tiap client (tidak dibagi).\n3) Core link R = 150 Mbps: DIPAKAI BERSAMA oleh 10 pasang, jadi jatah tiap pasang = 150 / 10 = 15 Mbps.\n4) Throughput = min(R_s, R_c, R/N) = min(40, 20, 15) = 15 Mbps.\n\nJEBAKAN: Menjawab 20 Mbps (lupa membagi core link), atau membagi semua link dengan 10.\n\nTIPS: Tanya diri sendiri: 'Link ini dipakai sendiri atau rame-rame?' Hanya yang rame-rame yang dibagi N.",
+    "hint": "Rumus: min(R_s, R_c, R / N).",
+    "id": "ch1_06",
+    "level": 3,
+    "numeric": true,
+    "prompt": "Ada N = 10 pasang client-server berbagi core link R = 150 Mbps.\nLink server R_s = 40 Mbps dan link client R_c = 20 Mbps.\nBerapa throughput per pasang dalam Mbps?",
+    "tolerance": 0.01,
+    "topic": "Throughput Shared Core",
+    "trap": false,
+    "type": "short",
+    "unit": "Mbps"
+  },
+  {
+    "answers": [
+      "4",
+      "4.0"
+    ],
+    "chapter": "ch1",
+    "crit_sec": 35.0,
+    "explanation": "KONSEP: Kalau file besar dipecah jadi banyak paket kecil dan dikirim beruntun (pipelining), semua link bekerja BERSAMAAN. Waktu total ditentukan link paling lambat (bottleneck), bukan jumlah semua link.\n\nLANGKAH:\n1) Ubah ke bit: F = 5 x 10^6 byte x 8 = 40 x 10^6 bit.\n2) Bottleneck = min(20, 10) = 10 Mbps = 10 x 10^6 bps.\n3) Waktu = F / R_min = (40 x 10^6) / (10 x 10^6) = 4 detik.\n\nKENAPA TIDAK DIJUMLAHKAN? Saat paket ke-2 masih di Link 1, paket ke-1 sudah di Link 2. Kedua link sibuk bersamaan, jadi waktunya tidak bertumpuk. Penjumlahan hanya berlaku untuk SATU paket store-and-forward.\n\nJEBAKAN: Menjawab 6 detik (40/20 + 40/10) atau 0,5 detik (lupa dikali 8).",
+    "hint": "Jangan lupa kali 8 dari byte ke bit! Rumus ~ F / R_min.",
+    "id": "ch1_07",
+    "level": 3,
+    "numeric": true,
+    "prompt": "File berukuran 5 MB (5 x 10^6 bytes) dipecah jadi paket kecil dan dikirim pipelined lewat link seri R1 = 20 Mbps & R2 = 10 Mbps (d_prop diabaikan).\nPerkiraan waktu transfer dalam detik adalah...",
+    "tolerance": 0.01,
+    "topic": "Pipelined File Transfer",
+    "trap": true,
+    "type": "short",
+    "unit": "detik"
+  },
+  {
+    "answers": [
+      "6"
+    ],
+    "chapter": "ch1",
+    "crit_sec": 30.0,
+    "explanation": "KONSEP: Circuit switching (FDM/TDM) MEMESAN bandwidth tetap untuk tiap user sejak awal, dipakai atau tidak. Jadi tiap user butuh 'jatah utuh'.\n\nLANGKAH:\n1) 10 / 1,5 = 6,67.\n2) Bulatkan KE BAWAH (floor) = 6 user.\n3) Cek: 6 x 1,5 = 9 Mbps terpakai, sisa 1 Mbps. Sisa ini tidak cukup untuk user ke-7 yang butuh 1,5 Mbps utuh.\n\nJEBAKAN: Jangan dibulatkan ke atas jadi 7. Di circuit switching tidak ada 'jatah setengah'.\n\nBANDINGKAN: Packet switching bisa melayani lebih banyak user karena user yang sedang idle tidak memakai bandwidth (statistical multiplexing).",
+    "hint": "Sisa bandwidth tidak bisa dipakai setengah-setengah (gunakan floor).",
+    "id": "ch1_08",
+    "level": 2,
+    "numeric": true,
+    "prompt": "Link circuit switching (FDM/TDM) berkapasitas R = 10 Mbps, tiap user butuh bandwidth tetap R_user = 1,5 Mbps.\nBerapa jumlah maksimal user yang bisa didukung?",
+    "tolerance": 0.001,
+    "topic": "Circuit Switching",
+    "trap": true,
+    "type": "short",
+    "unit": "user"
+  },
+  {
+    "answers": [
+      "108"
+    ],
+    "chapter": "ch1",
+    "crit_sec": 35.0,
+    "explanation": "KONSEP: Analogi karavan dari buku Kurose: mobil = bit, gerbang tol = router, waktu layanan per mobil = waktu transmisi per bit.\n\nLANGKAH:\n1) Stopwatch mulai SETELAH mobil pertama keluar dari gerbang.\n2) Mobil pertama sudah selesai dilayani, jadi tidak dihitung lagi.\n3) Sisa mobil = 10 - 1 = 9 mobil.\n4) Waktu layanan sisa = 9 x 12 = 108 detik.\n\nJEBAKAN: Menghitung 10 x 12 = 120 detik. Baca baik-baik kapan stopwatch mulai.\n\nTIPS: Di soal analogi, selalu tandai titik awal dan titik akhir waktu yang ditanya sebelum menghitung.",
+    "hint": "Cek jebakan karavan: mobil pertama sudah keluar gerbang tol!",
+    "id": "ch1_09",
+    "level": 2,
+    "numeric": true,
+    "prompt": "Karavan berisi 10 mobil melewati gerbang tol dengan waktu layanan 12 detik/mobil.\nJika stopwatch mulai saat 'once the first car leaves the first tollbooth', berapa detik total waktu layanan sisa mobil yang dihitung?",
+    "tolerance": 0.01,
+    "topic": "Analogi Karavan Mobil",
+    "trap": true,
+    "type": "short",
+    "unit": "detik"
+  },
+  {
+    "answers": [
+      "2000"
+    ],
+    "chapter": "ch1",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: Ukuran data di Jarkom hampir selalu dihitung dalam BIT, karena kecepatan link (bps) juga dalam bit per detik.\n\nLANGKAH:\n1) 1 byte = 8 bit.\n2) L = 250 byte x 8 = 2.000 bit.\n\nKENAPA PENTING: Hampir semua soal delay & throughput dimulai dari langkah ini. Lupa mengalikan 8 = jawaban meleset 8 kali lipat.\n\nTIPS INGAT: Huruf kecil 'b' = bit, huruf besar 'B' = Byte. 1 B = 8 b.",
+    "hint": "1 byte = 8 bits.",
+    "id": "ch1_10",
+    "level": 1,
+    "numeric": true,
+    "prompt": "Sebuah paket memiliki ukuran 250 byte.\nJika dikonversi ke dalam bit (L), berapa nilainya?",
+    "tolerance": 0.01,
+    "topic": "Konversi Satuan",
+    "trap": true,
+    "type": "short",
+    "unit": "bits"
+  },
+  {
+    "answer": 1,
+    "chapter": "ch1",
+    "crit_sec": 18.0,
+    "explanation": "KONSEP: Grafik queuing delay terhadap traffic intensity (I = La/R) melengkung tajam ke atas saat I mendekati 1.\n\nPENJELASAN:\n- I kecil (mis. 0,1): paket jarang datang, antrean hampir selalu kosong, delay hampir 0.\n- I mendekati 1: link hampir selalu sibuk. Sedikit saja lonjakan kedatangan langsung membuat antrean menumpuk, jadi rata-rata delay melonjak menuju tak hingga (asimtot di I = 1).\n\nKENAPA OPSI LAIN SALAH:\n- 'Delay turun ke 0': terbalik, link penuh berarti antrean panjang.\n- 'Antrean stabil 1 paket': tidak ada mekanisme yang menjaga antrean tepat 1.\n- 'Beralih ke circuit switching': router tidak berganti mode switching.\n\nTIPS INGAT: Seperti jalan tol yang hampir penuh: tambah sedikit mobil saja, macetnya langsung parah.",
+    "hint": "Ingat bentuk asimtot vertikal grafik queuing delay.",
+    "id": "ch1_11",
+    "level": 2,
+    "options": [
+      "Average queuing delay turun mendekati 0 karena link penuh terus",
+      "Average queuing delay melonjak tak terhingga (-> tak hingga)",
+      "Antrean menjadi stabil, selalu berisi tepat 1 paket saja",
+      "Link otomatis beralih ke circuit switching agar antrean hilang"
+    ],
+    "prompt": "Pada grafik Queuing Delay terhadap Traffic Intensity (I = La/R), apa yang terjadi ketika nilai I mendekati 1 (I -> 1)?",
+    "topic": "Queuing Delay",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 1,
+    "chapter": "ch1",
+    "crit_sec": 18.0,
+    "explanation": "KONSEP: I > 1 berarti bit yang DATANG per detik lebih banyak daripada bit yang bisa DIKIRIM per detik.\n\nPENJELASAN:\nSetiap detik ada kelebihan bit yang tidak sempat dikirim, sehingga menumpuk di antrean. Karena kelebihan ini terus terjadi, antrean tumbuh tanpa batas. Di dunia nyata buffer router terbatas, jadi akhirnya paket dibuang (packet loss).\n\nKENAPA OPSI LAIN SALAH:\n- 'Stabil dengan delay kecil': justru sebaliknya.\n- 'd_trans jadi 0': d_trans = L/R, tidak terpengaruh jumlah antrean.\n- 'd_prop berlipat': d_prop = d/s, hanya tergantung jarak & medium.\n\nTIPS: Desain sistem selalu usahakan I < 1.",
+    "hint": "Bandingkan laju kedatangan bit (L*a) dengan kapasitas link (R).",
+    "id": "ch1_12",
+    "level": 2,
+    "options": [
+      "Antrean tetap stabil dengan delay kecil karena link selalu sibuk mengirim paket",
+      "Paket datang lebih cepat dari kapasitas link sehingga antrean tumbuh tanpa batas",
+      "Transmission delay menjadi 0 karena paket dikirim bersamaan dalam satu burst",
+      "Propagation delay meningkat dua kali lipat karena kabel menjadi lebih padat"
+    ],
+    "prompt": "Apa yang terjadi pada antrean router ketika Traffic Intensity I > 1?",
+    "topic": "Queuing Delay",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 1,
+    "chapter": "ch1",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: Trafik internet bersifat 'bursty': user aktif sebentar (buka halaman), lalu diam lama (membaca).\n\nKENAPA PACKET SWITCHING LEBIH EFISIEN:\n- Bandwidth dipakai sesuai kebutuhan (on-demand). User yang diam tidak memakan jatah.\n- Peluang SEMUA user aktif bersamaan sangat kecil, sehingga link yang sama bisa melayani jauh lebih banyak user. Ini disebut statistical multiplexing.\n\nKENAPA OPSI LAIN SALAH:\n- 'Mereservasi bandwidth tetap': itu ciri CIRCUIT switching, dan justru itu sumber pemborosannya.\n- 'Tidak butuh router': packet switching tetap butuh router.\n- 'Menghilangkan d_prop': d_prop selalu ada karena sinyal butuh waktu merambat.\n\nCONTOH KLASIK: Link 1 Mbps, tiap user butuh 100 kbps saat aktif dan aktif 10% waktu. Circuit switching: 10 user. Packet switching: bisa ~35 user dengan peluang macet sangat kecil.",
+    "hint": "Ingat konsep Statistical Multiplexing.",
+    "id": "ch1_13",
+    "level": 2,
+    "options": [
+      "Karena Packet Switching mereservasi bandwidth tetap untuk tiap user meski user tersebut sedang idle",
+      "Karena Packet Switching berbagi link secara on-demand dan probabilitas semua user aktif bersamaan sangat kecil",
+      "Karena Packet Switching tidak membutuhkan router maupun switch di tengah jaringan sama sekali",
+      "Karena Packet Switching menghilangkan propagation delay sepenuhnya pada setiap link yang dilewati"
+    ],
+    "prompt": "Mengapa Packet Switching jauh lebih efisien daripada Circuit Switching untuk trafik internet yang bersifat 'bursty'?",
+    "topic": "Circuit vs Packet Switching",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 2,
+    "chapter": "ch1",
+    "crit_sec": 18.0,
+    "explanation": "KONSEP: Host (laptop, server) menjalankan 5 layer penuh. Router hanya perlu tahu ke mana paket dikirim, jadi cukup sampai Network layer.\n\nJAWABAN: 3 layer terbawah: Network, Link, Physical.\n- Physical: menerima sinyal bit dari kabel/udara.\n- Link: membaca frame (Ethernet/Wi-Fi).\n- Network: membaca alamat IP tujuan, lalu memilih rute.\n\nKENAPA OPSI LAIN SALAH:\n- 5 layer: router tidak menjalankan aplikasi (HTTP, DNS) untuk paket yang lewat.\n- 4 layer: router tidak membuka segmen TCP/UDP; itu urusan host.\n- 2 layer teratas: justru itu yang TIDAK dimiliki router.\n\nTIPS INGAT: Router = 'tukang pos', cukup baca alamat di amplop (IP), tidak membuka isi surat.",
+    "hint": "Bandingkan Host (End System) vs Router.",
+    "id": "ch1_14",
+    "level": 1,
+    "options": [
+      "5 layer penuh (Application sampai Physical)",
+      "4 layer terbawah (Transport sampai Physical)",
+      "3 layer terbawah (Network, Link, Physical)",
+      "2 layer teratas (Application dan Transport)"
+    ],
+    "prompt": "Berapa layer Internet Protocol Stack yang dijalankan oleh sebuah Router biasa (bukan end system)?",
+    "topic": "Protocol Stack",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 1,
+    "chapter": "ch1",
+    "crit_sec": 18.0,
+    "explanation": "KONSEP: Packet sniffing = penyerang PASIF yang hanya menyalin/merekam paket yang lewat, tanpa mengubah apa pun. Sering terjadi di jaringan broadcast seperti Wi-Fi publik.\n\nKENAPA OPSI LAIN SALAH:\n- IP Spoofing: memalsukan alamat pengirim (aktif mengirim paket).\n- MITM: aktif di tengah jalur dan bisa mengubah pesan.\n- DDoS: aktif membanjiri target dengan trafik.\n\nKATA KUNCI: 'pasif', 'hanya mengintip', 'tanpa mengubah' = sniffing.\n\nPERTAHANAN: enkripsi (HTTPS, VPN), supaya yang disadap hanya data acak.",
+    "hint": "Kata kuncinya: pasif, hanya menyalin/mengintip.",
+    "id": "ch1_15",
+    "level": 1,
+    "options": [
+      "IP Spoofing",
+      "Packet Sniffing",
+      "Man-in-the-Middle (MITM)",
+      "Bandwidth-Flooding DDoS"
+    ],
+    "prompt": "Seorang penyerang secara pasif hanya menyalin dan mengintip paket yang melintas di jaringan Wi-Fi tanpa mengubah isinya. Serangan ini disebut...",
+    "topic": "Network Security",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 1,
+    "chapter": "ch1",
+    "crit_sec": 18.0,
+    "explanation": "KONSEP: IP Spoofing = mengirim paket dengan alamat IP SUMBER palsu, sehingga penerima mengira paket datang dari pihak lain.\n\nKENAPA OPSI LAIN SALAH:\n- Packet Sniffing: hanya mengintip, tidak mengirim paket palsu.\n- Statistical Multiplexing: teknik berbagi link di packet switching, bukan serangan.\n- Store-and-Forward: cara kerja router, bukan serangan.\n\nKATA KUNCI: 'alamat pengirim palsu' / 'menyamar' = spoofing.\n\nKEGUNAAN BAGI PENYERANG: menyembunyikan identitas, atau menyamar sebagai host tepercaya.",
+    "hint": "Memalsukan identitas alamat IP sumber.",
+    "id": "ch1_16",
+    "level": 1,
+    "options": [
+      "Packet Sniffing",
+      "IP Spoofing",
+      "Statistical Multiplexing",
+      "Store-and-Forward"
+    ],
+    "prompt": "Teknik menyuntikkan paket ke jaringan dengan alamat IP pengirim palsu disebut...",
+    "topic": "Network Security",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 2,
+    "chapter": "ch1",
+    "crit_sec": 18.0,
+    "explanation": "KONSEP: Man-in-the-Middle (MITM) = penyerang menempatkan diri DI TENGAH jalur komunikasi. Client dan server mengira mereka berbicara langsung, padahal semua lewat penyerang.\n\nKEMAMPUAN MITM: menyadap, menyisipkan, dan MENGUBAH pesan.\n\nKENAPA OPSI LAIN SALAH:\n- Packet Sniffing: hanya pasif mengintip, tidak memodifikasi.\n- IP Spoofing: memalsukan alamat sumber, tapi tidak harus berada di tengah jalur.\n- DNS Caching: mekanisme penyimpanan hasil DNS, bukan serangan.\n\nKATA KUNCI: 'di tengah' + 'mengubah pesan' = MITM.\n\nPERTAHANAN: enkripsi & autentikasi (TLS dengan sertifikat yang valid).",
+    "hint": "Aktif berada di tengah jalur komunikasi.",
+    "id": "ch1_17",
+    "level": 2,
+    "options": [
+      "Packet Sniffing (penyadapan)",
+      "IP Spoofing (pemalsuan alamat)",
+      "Man-in-the-Middle (MITM)",
+      "DNS Caching (cache resolver)"
+    ],
+    "prompt": "Penyerang berada secara aktif di tengah komunikasi antara client dan server untuk menyadap sekaligus memodifikasi pesan. Serangan ini disebut...",
+    "topic": "Network Security",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 0,
+    "chapter": "ch1",
+    "crit_sec": 18.0,
+    "explanation": "KONSEP: DDoS (Distributed Denial of Service) jenis bandwidth flooding = banyak komputer (botnet) mengirim trafik sampah serentak ke target sampai access link-nya penuh, sehingga user asli tidak bisa masuk.\n\nKENAPA 'DISTRIBUTED': serangan datang dari ribuan host berbeda, jadi sulit diblokir hanya dengan memblokir satu alamat IP.\n\nKENAPA OPSI LAIN SALAH:\n- Packet Sniffing: pasif, tidak membanjiri.\n- Circuit Switching: teknik switching, bukan serangan.\n- Conditional GET: fitur cache HTTP, bukan serangan.\n\nKATA KUNCI: 'botnet', 'membanjiri', 'layanan lumpuh' = DDoS.",
+    "hint": "Distributed Denial of Service.",
+    "id": "ch1_18",
+    "level": 2,
+    "options": [
+      "Bandwidth-Flooding DDoS",
+      "Packet Sniffing (penyadapan)",
+      "Circuit Switching (reservasi)",
+      "Conditional GET (cek cache)"
+    ],
+    "prompt": "Serangan yang menggunakan banyak host terinfeksi (botnet) untuk membanjiri access link target agar layanan lumpuh disebut...",
+    "topic": "Network Security",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 1,
+    "chapter": "ch1",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: Dua delay ini punya rumus berbeda:\n- d_trans = L / R (tergantung bandwidth R).\n- d_prop = d / s (tergantung jarak d dan kecepatan rambat s).\n\nPENJELASAN:\nMenggandakan R membuat d_trans = L / (2R), yaitu setengahnya. Tetapi d_prop tidak memuat R sama sekali, jadi tetap. Sinyal listrik/cahaya tidak merambat lebih cepat hanya karena link-nya lebih lebar.\n\nKENAPA OPSI LAIN SALAH:\n- 'Keduanya setengah': d_prop tidak bergantung R.\n- 'Hanya d_prop setengah': terbalik.\n- 'd_trans dua kali lebih besar': R di penyebut, jadi R naik maka d_trans turun.\n\nANALOGI: Menambah lajur tol (R) membuat lebih banyak mobil masuk sekaligus, tapi kecepatan mobil di jalan (s) dan panjang jalan (d) tetap sama.",
+    "hint": "Cek Checklist Anti-Jebakan: mana yang bergantung pada R?",
+    "id": "ch1_19",
+    "level": 2,
+    "options": [
+      "d_trans dan d_prop keduanya terpotong setengah",
+      "Hanya d_trans yang terpotong setengah, sedangkan d_prop tetap",
+      "Hanya d_prop yang terpotong setengah, sedangkan d_trans tetap",
+      "d_trans menjadi dua kali lebih besar"
+    ],
+    "prompt": "Jika kecepatan (bandwidth R) sebuah link digandakan menjadi 2x lipat, dampak yang tepat terhadap delay adalah...",
+    "topic": "Upgrade Link",
+    "trap": true,
+    "type": "mcq"
+  },
+  {
+    "answer": 1,
+    "chapter": "ch1",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: Throughput jalur seri = min(R1, R2, R3). Hanya menaikkan link bottleneck yang bisa menaikkan throughput.\n\nPENJELASAN:\nBottleneck = R2 = 10 Mbps, jadi throughput sekarang 10 Mbps.\n- Upgrade R1 ke 1 Gbps: min(1000, 10, 50) = 10. Tidak berubah.\n- Upgrade R3 ke 1 Gbps: min(100, 10, 1000) = 10. Tidak berubah.\n- Upgrade R2 ke 40 Mbps: min(100, 40, 50) = 40. Naik!\n\nCATATAN: Setelah R2 di-upgrade melewati 50, bottleneck baru pindah ke R3. Jadi upgrade selalu dimulai dari yang paling lambat.\n\nJEBAKAN: Memilih 'semua sama saja', padahal hanya bottleneck yang berpengaruh.",
+    "hint": "Cari bottleneck link-nya.",
+    "id": "ch1_20",
+    "level": 2,
+    "options": [
+      "Link R1 (100 Mbps)",
+      "Link R2 (10 Mbps)",
+      "Link R3 (50 Mbps)",
+      "Semua sama saja efeknya"
+    ],
+    "prompt": "Jalur seri memiliki 3 link: R1 = 100 Mbps, R2 = 10 Mbps, R3 = 50 Mbps.\nUntuk menaikkan throughput end-to-end secara nyata, link mana yang WAJIB di-upgrade terlebih dahulu?",
+    "topic": "Upgrade Link",
+    "trap": true,
+    "type": "mcq"
+  },
+  {
+    "answers": [
+      2,
+      3,
+      4
+    ],
+    "chapter": "ch1",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: Router hanya bertugas meneruskan paket berdasarkan alamat IP, jadi cukup menjalankan 3 layer terbawah.\n\nYANG DIPILIH:\n- Network layer: membaca header IP & menentukan rute (inti tugas router).\n- Link layer: membaca/membuat frame Ethernet atau Wi-Fi.\n- Physical layer: mengirim & menerima bit lewat kabel/sinyal.\n\nYANG TIDAK DIPILIH:\n- Application layer (HTTP, DNS): dijalankan di host, bukan di router yang sekadar meneruskan paket.\n- Transport layer (TCP, UDP): koneksi TCP berjalan antar-HOST (end-to-end); router tidak membukanya.\n\nTIPS: Switch layer 2 malah hanya Link + Physical.",
+    "hint": "Router hanya punya 3 layer terbawah.",
+    "id": "ch1_21",
+    "level": 1,
+    "options": [
+      "Application Layer",
+      "Transport Layer",
+      "Network Layer",
+      "Link Layer",
+      "Physical Layer"
+    ],
+    "prompt": "Pilih SEMUA layer pada Internet Protocol Stack yang dimiliki oleh sebuah Router!",
+    "topic": "Protocol Stack",
+    "trap": false,
+    "type": "multi"
+  },
+  {
+    "answers": [
+      0,
+      1,
+      3
+    ],
+    "chapter": "ch1",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: Hafalkan dua rumus: d_trans = L / R dan d_prop = d / s.\n\nCEK SATU PER SATU:\n- 'd_trans hanya dipengaruhi L dan R': BENAR, sesuai rumus L/R.\n- 'd_prop hanya dipengaruhi d dan s': BENAR, sesuai rumus d/s.\n- 'Memperbesar L memperbesar d_prop': SALAH. L hanya ada di rumus d_trans. Paket besar butuh waktu lebih lama untuk DIDORONG ke kabel, tapi setiap bitnya merambat dengan kecepatan yang sama.\n- 'Memperpanjang kabel memperbesar d_prop': BENAR, d naik maka d/s naik.\n\nTIPS: Tanyakan, 'Variabel ini ada di rumus yang mana?'",
+    "hint": "Perhatikan variabel di masing-masing rumus: L/R vs d/s.",
+    "id": "ch1_22",
+    "level": 2,
+    "options": [
+      "d_trans hanya dipengaruhi ukuran paket (L) dan link rate (R)",
+      "d_prop hanya dipengaruhi jarak (d) dan kecepatan rambat (s)",
+      "Memperbesar ukuran paket (L) akan memperbesar d_prop",
+      "Memperpanjang kabel (d) akan memperbesar d_prop"
+    ],
+    "prompt": "Pilih SEMUA pernyataan yang BENAR mengenai Transmission Delay (d_trans) dan Propagation Delay (d_prop)!",
+    "topic": "Delay Factors",
+    "trap": true,
+    "type": "multi"
+  },
+  {
+    "answers": [
+      0,
+      1,
+      3
+    ],
+    "chapter": "ch1",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: Circuit switching membagi kapasitas link menjadi 'jalur' tetap (lewat frekuensi pada FDM atau slot waktu pada TDM) dan memesankannya untuk tiap user.\n\nCEK SATU PER SATU:\n- 'Mereservasi bandwidth tetap meski user idle': BENAR, inilah sumber pemborosannya.\n- 'Jumlah user maksimal = floor(R / R_user)': BENAR, karena tiap user butuh jatah utuh.\n- 'Sisa bandwidth bisa dibagi ke user tambahan': SALAH. Sisa yang lebih kecil dari R_user tidak bisa dipakai siapa pun.\n- 'Tidak memakai statistical multiplexing': BENAR. Statistical multiplexing adalah ciri packet switching.\n\nBANDINGKAN: Packet switching berbagi on-demand, sehingga user idle tidak membuang kapasitas.",
+    "hint": "Ingat perbedaan reservasi vs on-demand.",
+    "id": "ch1_23",
+    "level": 2,
+    "options": [
+      "Mereservasi bandwidth tetap per user meski user sedang idle",
+      "Jumlah maksimal user dihitung dengan floor(R / R_user)",
+      "Sisa bandwidth hasil pembulatan ke bawah bisa dibagikan ke user tambahan",
+      "Tidak memakai statistical multiplexing seperti Packet Switching"
+    ],
+    "prompt": "Pilih SEMUA karakteristik yang BENAR tentang Circuit Switching (FDM/TDM)!",
+    "topic": "Circuit vs Packet",
+    "trap": false,
+    "type": "multi"
+  },
+  {
+    "answers": [
+      0,
+      1,
+      2
+    ],
+    "chapter": "ch1",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: Setiap layer punya protokol khasnya.\n\nCEK SATU PER SATU:\n- Application: HTTP, DNS, SMTP. BENAR (protokol yang dipakai langsung oleh aplikasi).\n- Transport: TCP, UDP. BENAR (pengiriman antar-proses).\n- Network: IP, protokol routing. BENAR (pengiriman antar-host lintas jaringan).\n- Link: HTTP, TCP. SALAH. Contoh Link yang benar adalah Ethernet dan Wi-Fi (802.11). HTTP adalah Application dan TCP adalah Transport.\n\nTIPS INGAT (atas ke bawah): 'Aku Tidak Nakal Lho Pak' = Application, Transport, Network, Link, Physical.",
+    "hint": "Cek daftar Internet Protocol Stack di Cheatsheet Ch 1.",
+    "id": "ch1_24",
+    "level": 1,
+    "options": [
+      "Application: HTTP, DNS, SMTP",
+      "Transport: TCP, UDP",
+      "Network: IP, Routing",
+      "Link: HTTP, TCP"
+    ],
+    "prompt": "Pilih SEMUA pasangan Layer dan contoh protokolnya yang TEPAT!",
+    "topic": "Protocol Stack",
+    "trap": false,
+    "type": "multi"
+  },
+  {
+    "answers": [
+      1,
+      2,
+      3
+    ],
+    "chapter": "ch1",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: Serangan PASIF hanya mengamati. Serangan AKTIF mengirim, mengubah, atau membanjiri trafik.\n\nCEK SATU PER SATU:\n- Packet Sniffing: PASIF (hanya menyalin paket yang lewat). Tidak dipilih.\n- IP Spoofing: AKTIF (mengirim paket dengan alamat sumber palsu).\n- MITM: AKTIF (bisa menyisipkan dan mengubah pesan).\n- DDoS: AKTIF (membanjiri target dengan trafik).\n\nKENAPA PENTING: Serangan pasif sulit dideteksi karena tidak meninggalkan jejak di trafik; penangkalnya enkripsi. Serangan aktif bisa dideteksi, tapi butuh autentikasi, filtering, atau mitigasi DDoS.",
+    "hint": "Bedakan serangan pasif (Packet Sniffing) dengan serangan aktif.",
+    "id": "ch1_25",
+    "level": 2,
+    "options": [
+      "Packet Sniffing",
+      "IP Spoofing",
+      "Man-in-the-Middle (MITM)",
+      "Bandwidth-Flooding DDoS"
+    ],
+    "prompt": "Pilih SEMUA jenis serangan jaringan yang bersifat AKTIF (mengirim/mengubah/membanjiri paket, bukan sekadar pasif mengintip)!",
+    "topic": "Network Security",
+    "trap": false,
+    "type": "multi"
+  },
+  {
+    "answers": [
+      0,
+      1,
+      2
+    ],
+    "chapter": "ch1",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: Konversi satuan standar di Jarkom (memakai pangkat 10, bukan 2^10, untuk kecepatan link).\n\nCEK SATU PER SATU:\n- 1 byte = 8 bit: BENAR.\n- 1 Mbps = 10^6 bps: BENAR (mega = juta).\n- 1 Gbps = 10^9 bps: BENAR (giga = miliar).\n- 1 ms = 10^-6 s: SALAH. 1 ms (milidetik) = 10^-3 s. Yang 10^-6 s adalah 1 µs (mikrodetik).\n\nTIPS INGAT: kilo 10^3, mega 10^6, giga 10^9. Mili 10^-3, mikro 10^-6, nano 10^-9.",
+    "hint": "Cek pangkat 10 pada kbps/Mbps/Gbps dan bit/byte.",
+    "id": "ch1_26",
+    "level": 1,
+    "options": [
+      "1 byte = 8 bits",
+      "1 Mbps = 10^6 bps",
+      "1 Gbps = 10^9 bps",
+      "1 ms = 10^-6 s"
+    ],
+    "prompt": "Pilih SEMUA konversi satuan Jarkom yang BENAR!",
+    "topic": "Konversi Satuan",
+    "trap": true,
+    "type": "multi"
+  },
+  {
+    "chapter": "ch1",
+    "crit_sec": 25.0,
+    "explanation": "KONSEP: Internet protocol stack terdiri dari 5 layer. Setiap layer memberi layanan ke layer di atasnya.\n\nURUTAN (atas ke bawah):\n1) Application: aplikasi jaringan (HTTP, DNS, SMTP).\n2) Transport: pengiriman data antar-PROSES (TCP, UDP).\n3) Network: pengiriman antar-HOST lintas jaringan (IP, routing).\n4) Link: pengiriman antar-tetangga langsung (Ethernet, Wi-Fi).\n5) Physical: bit mentah di kabel/udara.\n\nTIPS INGAT: 'Aku Tidak Nakal Lho Pak'.\n\nENKAPSULASI: Saat mengirim, data turun dari atas ke bawah, dan tiap layer menambahkan header-nya sendiri.",
+    "hint": "Mulai dari layer terdekat dengan user hingga kabel fisik.",
+    "id": "ch1_27",
+    "items": [
+      "Application (HTTP, DNS, SMTP)",
+      "Transport (TCP, UDP)",
+      "Network (IP, Routing)",
+      "Link (Ethernet, Wi-Fi)",
+      "Physical (Bits on wire)"
+    ],
+    "level": 1,
+    "prompt": "Urutkan 5 layer Internet Protocol Stack dari ATAS ke BAWAH!",
+    "topic": "Protocol Stack",
+    "trap": false,
+    "type": "order"
+  },
+  {
+    "chapter": "ch1",
+    "crit_sec": 25.0,
+    "explanation": "KONSEP: Paket yang MASUK ke perangkat diproses dari bawah ke atas (dekapsulasi). Router berhenti di Network layer.\n\nURUTAN:\n1) Physical: menerima sinyal dan mengubahnya menjadi bit.\n2) Link: menyusun bit menjadi frame, mengecek error, lalu melepas header Ethernet/Wi-Fi.\n3) Network: membaca alamat IP tujuan dan mencari di tabel forwarding harus dikirim ke port mana.\n\nSETELAH ITU: Router turun lagi (Network ke Link ke Physical) untuk mengirim paket ke link berikutnya.\n\nTIPS: Masuk = naik (bawah ke atas). Keluar = turun (atas ke bawah).",
+    "hint": "Router hanya punya 3 layer terbawah.",
+    "id": "ch1_28",
+    "items": [
+      "Physical (terima bit dari kabel)",
+      "Link (ekstrak frame Ethernet/Wi-Fi)",
+      "Network (baca header IP & tentukan rute)"
+    ],
+    "level": 2,
+    "prompt": "Urutkan proses paket saat DITERIMA router dari kabel fisik hingga diproses routing (BAWAH ke ATAS)!",
+    "topic": "Protocol Stack (Router)",
+    "trap": false,
+    "type": "order"
+  },
+  {
+    "chapter": "ch1",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: Awalan satuan naik 1.000 kali di tiap tingkat.\n\nURUTAN (terkecil ke terbesar):\n1) 1 bps\n2) 1 kbps = 10^3 bps (seribu)\n3) 1 Mbps = 10^6 bps (sejuta)\n4) 1 Gbps = 10^9 bps (semiliar)\n\nCONTOH NYATA: Wi-Fi rumah ~100 Mbps, fiber kantor ~1 Gbps, modem dial-up lama ~56 kbps.\n\nTIPS INGAT: k-M-G = kilo, Mega, Giga, tiap langkah x1000.",
+    "hint": "10^0 -> 10^3 -> 10^6 -> 10^9.",
+    "id": "ch1_29",
+    "items": [
+      "1 bps",
+      "1 kbps (10^3 bps)",
+      "1 Mbps (10^6 bps)",
+      "1 Gbps (10^9 bps)"
+    ],
+    "level": 1,
+    "prompt": "Urutkan satuan bandwidth berikut dari yang TERKECIL hingga TERBESAR!",
+    "topic": "Konversi Satuan",
+    "trap": false,
+    "type": "order"
+  },
+  {
+    "chapter": "ch1",
+    "crit_sec": 25.0,
+    "explanation": "KONSEP: Traffic intensity I = La/R. Makin besar I, makin penuh link dan makin panjang antrean.\n\nURUTAN (paling stabil ke paling parah):\n1) I = 0,1: link jarang sibuk, antrean hampir selalu kosong, delay sangat kecil.\n2) I = 0,7: masih stabil, tapi delay sudah terasa karena antrean kadang terbentuk.\n3) I mendekati 1: rata-rata delay melonjak menuju tak hingga (asimtot).\n4) I > 1: bit datang lebih cepat dari kapasitas link, sehingga antrean tumbuh tanpa batas dan paket dibuang.\n\nTIPS: Grafiknya landai di awal, lalu menanjak curam saat mendekati 1.",
+    "hint": "Bandingkan I mendekati 0, I < 1 sedang, I -> 1, dan I > 1.",
+    "id": "ch1_30",
+    "items": [
+      "I = 0,1 (antrean stabil, queuing delay sangat kecil)",
+      "I = 0,7 (antrean masih stabil, delay mulai terasa)",
+      "I -> 1 (average queuing delay melonjak tak terhingga)",
+      "I > 1 (antrean tumbuh tanpa batas / grows without limit)"
+    ],
+    "level": 2,
+    "prompt": "Urutkan kondisi Traffic Intensity (I = La/R) dari kondisi antrean PALING STABIL hingga PALING PARAH (overflow)!",
+    "topic": "Queuing Delay",
+    "trap": false,
+    "type": "order"
+  },
+  {
+    "answers": [
+      "130",
+      "130.0"
+    ],
+    "chapter": "ch2",
+    "crit_sec": 35.0,
+    "explanation": "KONSEP: HTTP Fetch Time = 2 x RTT + d_trans.\n- RTT ke-1: TCP handshake.\n- RTT ke-2: kirim HTTP GET dan terima bit pertama respons.\n- d_trans: waktu mengirim seluruh objek = L / R.\n\nLANGKAH:\n1) 2 x RTT = 2 x 40 = 80 ms.\n2) d_trans = 100 kbit / 2 Mbps = 100.000 / 2.000.000 = 0,05 s = 50 ms.\n3) Total = 80 + 50 = 130 ms.\n\nJEBAKAN: Lupa mengubah detik ke ms, atau hanya memakai 1 x RTT.",
+    "hint": "Rumus: 2 x RTT + d_trans.",
+    "id": "ch2_01",
+    "level": 2,
+    "numeric": true,
+    "prompt": "Diketahui RTT = 40 ms, ukuran objek HTTP = 100 kbit, dan link rate = 2 Mbps.\nHitung total HTTP Fetch Time dalam satuan ms!",
+    "tolerance": 0.01,
+    "topic": "HTTP Fetch Time",
+    "trap": false,
+    "type": "short",
+    "unit": "ms"
+  },
+  {
+    "answers": [
+      "70",
+      "70.0"
+    ],
+    "chapter": "ch2",
+    "crit_sec": 35.0,
+    "explanation": "KONSEP: Rumus sama: Fetch Time = 2 x RTT + L / R. Bedanya, ukuran file di soal ini dalam BYTE.\n\nLANGKAH:\n1) Ubah ke bit: L = 25.000 byte x 8 = 200.000 bit.\n2) R = 10 Mbps = 10.000.000 bps.\n3) d_trans = 200.000 / 10.000.000 = 0,02 s = 20 ms.\n4) 2 x RTT = 2 x 25 = 50 ms.\n5) Total = 50 + 20 = 70 ms.\n\nJEBAKAN: Tanpa dikali 8, d_trans jadi 2,5 ms dan total 52,5 ms. Selalu cek satuan byte vs bit!",
+    "hint": "Jebakan byte -> bit! Jangan lupa kali 8 sebelum membagi dengan 10 Mbps.",
+    "id": "ch2_02",
+    "level": 2,
+    "numeric": true,
+    "prompt": "Sebuah file HTTP berukuran 25.000 byte diambil melalui link 10 Mbps dengan RTT = 25 ms.\nBerapa total HTTP Fetch Time dalam ms?",
+    "tolerance": 0.01,
+    "topic": "HTTP Fetch Time",
+    "trap": true,
+    "type": "short",
+    "unit": "ms"
+  },
+  {
+    "answers": [
+      "0.6",
+      "0.60"
+    ],
+    "chapter": "ch2",
+    "crit_sec": 35.0,
+    "explanation": "KONSEP: Dengan web cache, hanya request yang MISS yang melewati access link.\nUtilisasi = (1 - p) x a x L / R_access.\n\nLANGKAH:\n1) Miss rate = 1 - 0,4 = 0,6.\n2) Bit yang lewat access link per detik = 0,6 x 15 x 100.000 = 900.000 bps.\n3) R_access = 1,5 Mbps = 1.500.000 bps.\n4) Utilisasi = 900.000 / 1.500.000 = 0,6.\n\nARTINYA: Access link terpakai 60%. Tanpa cache: 15 x 100.000 / 1.500.000 = 1,0 (100%), yang berarti delay meledak.\n\nJEBAKAN: Memakai p (0,4) langsung, padahal yang keluar adalah (1 - p).",
+    "hint": "Ingat: pakai MISS rate (1 - p), bukan hit rate!",
+    "id": "ch2_03",
+    "level": 3,
+    "numeric": true,
+    "prompt": "Web cache punya hit rate p = 0,4, arrival rate a = 15 req/s, ukuran objek L = 100 kbit, dan access link R_access = 1,5 Mbps.\nBerapa utilisasi access link (dalam desimal)?",
+    "tolerance": 0.01,
+    "topic": "Web Cache Utilization",
+    "trap": true,
+    "type": "short",
+    "unit": "(rasio)"
+  },
+  {
+    "answers": [
+      "0.3",
+      "0.30"
+    ],
+    "chapter": "ch2",
+    "crit_sec": 35.0,
+    "explanation": "KONSEP: Utilisasi access link = (1 - p) x a x L / R_access, karena hanya MISS yang keluar ke internet.\n\nLANGKAH:\n1) Miss rate = 1 - 0,7 = 0,3.\n2) Bit per detik yang keluar = 0,3 x 20 x 500.000 = 3.000.000 bps.\n3) R_access = 10 Mbps = 10.000.000 bps.\n4) Utilisasi = 3.000.000 / 10.000.000 = 0,3.\n\nPERBANDINGAN: Tanpa cache, utilisasi = 20 x 500.000 / 10.000.000 = 1,0 (penuh!). Cache dengan hit rate 70% menurunkannya menjadi 0,3.\n\nPELAJARAN: Memasang cache sering jauh lebih murah daripada meng-upgrade access link.",
+    "hint": "Hanya trafik cache miss (1 - p) yang keluar melewati access link.",
+    "id": "ch2_04",
+    "level": 3,
+    "numeric": true,
+    "prompt": "Sebuah kampus memasang web cache dengan hit rate 70% (p = 0,7).\nJika a = 20 req/s, L = 500 kbit, dan R_access = 10 Mbps, berapa utilisasi access link?",
+    "tolerance": 0.01,
+    "topic": "Web Cache Utilization",
+    "trap": true,
+    "type": "short",
+    "unit": "(rasio)"
+  },
+  {
+    "answers": [
+      "4"
+    ],
+    "chapter": "ch2",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: Karena Authoritative server sudah ada di cache Local DNS, Root & TLD tidak perlu ditanya.\n\nHITUNG PESAN:\n1) Host ke Local DNS (query).\n2) Local DNS ke Authoritative (query).\n3) Authoritative ke Local DNS (jawaban).\n4) Local DNS ke Host (jawaban).\nTotal = 4 pesan.\n\nBANDINGKAN tanpa cache: Host, Local, Root, Local, TLD, Local, Authoritative, Local, Host = 8 pesan.\n\nTIPS: Setiap server yang ditanya menambah 2 pesan (tanya + jawab).",
+    "hint": "Root dan TLD dilewati! Hitung pesan pulang-pergi Host <-> Local <-> Authoritative.",
+    "id": "ch2_05",
+    "level": 2,
+    "numeric": true,
+    "prompt": "Jika alamat Authoritative DNS Server sudah ter-cache di Local DNS, berapa TOTAL pesan DNS yang dikirim untuk melakukan lookup subdomain baru?",
+    "tolerance": 0.001,
+    "topic": "DNS Caching",
+    "trap": false,
+    "type": "short",
+    "unit": "pesan"
+  },
+  {
+    "answers": [
+      "If-Modified-Since",
+      "if-modified-since"
+    ],
+    "chapter": "ch2",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: Conditional GET memakai header If-Modified-Since.\n\nCARA KERJA:\n1) Cache mengirim: GET /logo.png dengan If-Modified-Since: <tanggal salinan cache>.\n2) File belum berubah: server menjawab '304 Not Modified' (tanpa isi), cache memakai salinannya.\n3) File sudah berubah: server menjawab '200 OK' dengan file terbaru.\n\nMANFAAT: Hemat bandwidth dan mempercepat respons, karena file besar tidak dikirim ulang tanpa perlu.\n\nTIPS: Bacanya 'kirim jika telah dimodifikasi sejak tanggal ini'.",
+    "hint": "Format header standar HTTP dengan tanda hubung (contoh: Accept-Language).",
+    "id": "ch2_06",
+    "level": 2,
+    "numeric": false,
+    "prompt": "Sebutkan nama header HTTP request yang digunakan pada mekanisme Conditional GET untuk mengecek apakah file di cache sudah berubah!",
+    "topic": "HTTP Conditional GET",
+    "trap": false,
+    "type": "short",
+    "unit": "header"
+  },
+  {
+    "answers": [
+      "1",
+      "1.0"
+    ],
+    "chapter": "ch2",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: Pada Accept-Language, bahasa yang tidak menuliskan q otomatis bernilai q = 1 (prioritas tertinggi).\n\nPENJELASAN:\n'Accept-Language: id, en-us;q=0.8, fr;q=0.4'\n- id: tidak ada q, jadi q = 1.\n- en-us: 0.8.\n- fr: 0.4.\nServer akan mengutamakan bahasa Indonesia.\n\nRENTANG q: 0 sampai 1. Nilai q = 0 berarti 'tolak bahasa ini'.",
+    "hint": "Tanpa q berarti prioritas tertinggi.",
+    "id": "ch2_07",
+    "level": 1,
+    "numeric": true,
+    "prompt": "Pada header 'Accept-Language: id, en-us;q=0.8, fr;q=0.4', berapa nilai default q untuk bahasa 'id' yang tidak menuliskan nilai q?",
+    "tolerance": 0.001,
+    "topic": "Accept-Language",
+    "trap": true,
+    "type": "short",
+    "unit": "q-value"
+  },
+  {
+    "answers": [
+      "connect",
+      "connect()"
+    ],
+    "chapter": "ch2",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: connect() dipanggil oleh CLIENT TCP untuk memulai koneksi ke server (alamat IP + port).\n\nAPA YANG TERJADI: connect() memicu 3-way handshake TCP (SYN, SYN-ACK, ACK). Setelah selesai, client bisa mengirim data dengan send().\n\nBEDAKAN:\n- Server memakai bind(), listen(), accept().\n- Client TCP memakai connect().\n- UDP tidak butuh connect(); langsung sendto().\n\nTIPS: Client = 'menelepon' (connect). Server = 'mengangkat telepon' (accept).",
+    "hint": "Salah satu dari: bind, listen, accept, connect, sendto.",
+    "id": "ch2_08",
+    "level": 1,
+    "numeric": false,
+    "prompt": "Fungsi socket apa yang dipanggil oleh CLIENT TCP untuk memulai koneksi ke server?",
+    "topic": "TCP Socket",
+    "trap": false,
+    "type": "short",
+    "unit": "fungsi"
+  },
+  {
+    "answers": [
+      "sendto",
+      "sendto()"
+    ],
+    "chapter": "ch2",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: UDP itu connectionless: tidak ada handshake, tidak ada koneksi. Setiap datagram dikirim langsung dengan alamat tujuan.\n\nFUNGSI: sendto(data, (IP_tujuan, port_tujuan)). Alamat tujuan disertakan di SETIAP pemanggilan, karena tidak ada koneksi yang 'mengingat' tujuan.\n\nPASANGANNYA: recvfrom() untuk menerima datagram sekaligus mengetahui alamat pengirim.\n\nBANDINGKAN TCP: connect() sekali, lalu send() berkali-kali tanpa menyebut alamat lagi.",
+    "hint": "Salah satu dari: bind, listen, accept, connect, sendto.",
+    "id": "ch2_09",
+    "level": 1,
+    "numeric": false,
+    "prompt": "Fungsi socket apa yang digunakan oleh UDP untuk mengirim datagram tanpa membangun koneksi terlebih dahulu?",
+    "topic": "UDP Socket",
+    "trap": false,
+    "type": "short",
+    "unit": "fungsi"
+  },
+  {
+    "answers": [
+      "accept",
+      "accept()"
+    ],
+    "chapter": "ch2",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: accept() dipanggil server TCP untuk mengambil satu koneksi dari antrean welcoming socket.\n\nYANG DIKEMBALIKAN: connectionSocket BARU, khusus untuk berkomunikasi dengan client tersebut. Welcoming socket tetap terbuka untuk client lain.\n\nANALOGI: Resepsionis hotel (welcoming socket) menerima tamu, lalu memberi kamar sendiri (connectionSocket). Resepsionis tetap di meja untuk tamu berikutnya.\n\nURUTAN SERVER TCP: socket(), bind(), listen(), accept().",
+    "hint": "Dipanggil setelah bind() dan listen().",
+    "id": "ch2_10",
+    "level": 1,
+    "numeric": false,
+    "prompt": "Fungsi socket apa pada SERVER TCP yang menunggu koneksi masuk di welcoming socket lalu mengembalikan connectionSocket baru?",
+    "topic": "TCP Socket",
+    "trap": false,
+    "type": "short",
+    "unit": "fungsi"
+  },
+  {
+    "answer": 1,
+    "chapter": "ch2",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: HTTP non-persistent untuk satu objek butuh dua putaran bolak-balik (RTT) sebelum data mulai mengalir.\n\nURUTAN:\n1) RTT ke-1: TCP handshake. Client mengirim SYN, server membalas SYN-ACK.\n2) RTT ke-2: Client mengirim HTTP GET (bersama ACK handshake), lalu menunggu bit pertama respons tiba.\n3) Lalu d_trans: waktu mengirim seluruh isi file = L / R.\n\nTOTAL: 2 x RTT + d_trans.\n\nKENAPA OPSI LAIN SALAH:\n- DNS lookup: tidak termasuk dalam rumus ini (diasumsikan IP sudah diketahui).\n- MIME/cookie: tidak butuh RTT terpisah.\n- 'Transmisi seluruh file = 1 RTT': transmisi file dihitung lewat d_trans, bukan RTT.",
+    "hint": "Pecah masing-masing 1 RTT untuk apa saja.",
+    "id": "ch2_11",
+    "level": 2,
+    "options": [
+      "2 RTT semuanya dipakai untuk DNS lookup: 1 ke root server + 1 ke authoritative server",
+      "1 RTT untuk TCP handshake + 1 RTT untuk HTTP request & menerima bit pertama respons",
+      "1 RTT untuk negosiasi enkripsi MIME + 1 RTT untuk mengirim cookie ke server",
+      "1 RTT untuk transmisi seluruh file + 1 RTT untuk menutup socket TCP setelahnya"
+    ],
+    "prompt": "Pada rumus HTTP Fetch Time = 2 x RTT + d_trans, mengapa terdapat '2 x RTT'?",
+    "topic": "HTTP Fetch Time",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 1,
+    "chapter": "ch2",
+    "crit_sec": 18.0,
+    "explanation": "KONSEP: Conditional GET mencegah server mengirim ulang file yang tidak berubah, sehingga hemat bandwidth.\n\nCARA KERJA:\n1) Cache punya salinan file beserta tanggalnya.\n2) Cache mengirim GET dengan header 'If-Modified-Since: <tanggal>'.\n3) Kalau file belum berubah: server membalas '304 Not Modified' TANPA isi file.\n4) Kalau file sudah berubah: server membalas '200 OK' dengan file baru.\n\nKENAPA OPSI LAIN SALAH:\n- 'Memaksa server selalu kirim ulang': justru kebalikannya.\n- 'Mengenkripsi body dengan TLS': itu urusan HTTPS.\n- 'Mengubah bahasa': itu header Accept-Language.\n\nTIPS: Conditional = 'kirim HANYA JIKA berubah'.",
+    "hint": "Client sudah punya salinan file di cache.",
+    "id": "ch2_12",
+    "level": 2,
+    "options": [
+      "Memaksa server selalu mengirim ulang seluruh file meski isinya belum berubah sejak request terakhir",
+      "Mengecek apakah objek di cache masih segar sehingga server hanya mengirim ulang jika file berubah",
+      "Mengenkripsi isi body HTTP dengan sertifikat TLS agar cache proxy tidak bisa membacanya",
+      "Mengubah bahasa tampilan halaman web sesuai header Accept-Language yang dikirim browser"
+    ],
+    "prompt": "Apa tujuan utama penggunaan Conditional GET (header If-Modified-Since) pada HTTP?",
+    "topic": "HTTP Conditional GET",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 2,
+    "chapter": "ch2",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: Pada Accept-Language, q-value = bobot preferensi dari 0 sampai 1. Bahasa yang ditulis TANPA q otomatis bernilai q = 1.0 (tertinggi).\n\nLANGKAH:\n- en-gb;q=0.6 berarti 0.6\n- en;q=0.1 berarti 0.1\n- en-us (tanpa q) berarti 1.0\nUrutan: en-us (1.0) > en-gb (0.6) > en (0.1).\n\nJEBAKAN: Mengira urutan tulisan menentukan prioritas. Posisi di daftar TIDAK berpengaruh; hanya nilai q yang dihitung.\n\nKENAPA OPSI LAIN SALAH:\n- 'en-gb karena paling depan': posisi tidak penting.\n- 'en karena kode umum': tidak ada aturan seperti itu.\n- 'Semua sama': q-value justru dibuat untuk membedakan.",
+    "hint": "Ingat aturan default q-value!",
+    "id": "ch2_13",
+    "level": 3,
+    "options": [
+      "en-gb (karena ditulis paling depan dalam daftar)",
+      "en (karena kode bahasa umum lebih diprioritaskan)",
+      "en-us (karena tanpa q berarti default q = 1.0)",
+      "Semua punya prioritas sama karena q-value diabaikan"
+    ],
+    "prompt": "Browser mengirim header: 'Accept-Language: en-gb;q=0.6, en;q=0.1, en-us'.\nBahasa mana yang menjadi PRIORITAS TERTINGGI?",
+    "topic": "Accept-Language",
+    "trap": true,
+    "type": "mcq"
+  },
+  {
+    "answer": 3,
+    "chapter": "ch2",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: HTTP itu stateless (tidak mengingat user). Cookies menambahkan 'ingatan' lewat 4 komponen:\n1) Header Set-Cookie di HTTP response (server memberi ID).\n2) Header Cookie di request berikutnya (browser mengembalikan ID).\n3) Cookie file di perangkat user (disimpan browser).\n4) Back-end database di server (memetakan ID ke data user).\n\nYANG BUKAN KOMPONEN: Autentikasi sertifikat TLS/HTTPS. Itu mekanisme keamanan koneksi (enkripsi & identitas server), terpisah dari cookies.\n\nTIPS INGAT: Cookie = 'kartu member'. Toko memberi kartu (Set-Cookie), kamu menyimpannya (file), menunjukkannya tiap datang (Cookie), dan toko mencatat datamu (database).",
+    "hint": "Cek Checklist Anti-Jebakan soal Cookies vs TLS/HTTPS.",
+    "id": "ch2_14",
+    "level": 1,
+    "options": [
+      "Header Set-Cookie di HTTP response",
+      "Header Cookie di HTTP request berikutnya",
+      "Cookie file di perangkat user yang dikelola browser",
+      "Autentikasi sertifikat digital TLS/HTTPS"
+    ],
+    "prompt": "Manakah yang BUKAN merupakan salah satu dari 4 komponen utama HTTP Cookies?",
+    "topic": "HTTP Cookies",
+    "trap": true,
+    "type": "mcq"
+  },
+  {
+    "answer": 0,
+    "chapter": "ch2",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: SMTP (protokol email) awalnya hanya mendukung teks 7-bit ASCII, yaitu huruf Inggris, angka, dan tanda baca dasar.\n\nMASALAHNYA: Gambar, PDF, dan huruf seperti 'é' atau aksara non-Latin bukan 7-bit ASCII, sehingga tidak bisa dikirim langsung.\n\nSOLUSI MIME: Data biner di-encode menjadi teks aman (mis. Base64), lalu header Content-Type memberi tahu jenis isinya.\n\nKENAPA OPSI LAIN SALAH:\n- 'SMTP berjalan di atas UDP': SMTP memakai TCP (port 25).\n- 'Tidak punya port standar': port SMTP standar adalah 25.\n- 'Hanya satu penerima': SMTP mendukung banyak penerima (RCPT TO berkali-kali).",
+    "hint": "Ingat batasan karakter pada SMTP standar.",
+    "id": "ch2_15",
+    "level": 1,
+    "options": [
+      "SMTP hanya memakai 7-bit ASCII sehingga tidak bisa langsung mengirim gambar, biner, atau karakter non-Inggris",
+      "SMTP berjalan di atas UDP sehingga lampiran besar seperti gambar sering hilang di perjalanan",
+      "SMTP tidak memiliki nomor port standar sehingga server tidak tahu jenis isi email yang dikirim",
+      "SMTP hanya bisa mengirim email ke satu penerima saja sehingga butuh MIME untuk banyak penerima"
+    ],
+    "prompt": "Masalah mendasar apa pada SMTP standar yang diselesaikan oleh MIME?",
+    "topic": "MIME",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 2,
+    "chapter": "ch2",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: MIME TIDAK mengganti SMTP. MIME 'membungkus' data biner menjadi teks agar lolos lewat SMTP yang hanya menerima 7-bit ASCII.\n\nALUR:\n1) Pengirim: gambar (biner) di-encode Base64 menjadi teks seperti 'iVBORw0KGgo...'.\n2) Header MIME ditambahkan: Content-Type: image/png, Content-Transfer-Encoding: base64.\n3) Email dikirim lewat SMTP biasa (TCP, port 25).\n4) Penerima: email client membaca header, men-decode Base64, dan gambar kembali utuh.\n\nKENAPA OPSI LAIN SALAH:\n- 'Ganti TCP ke UDP': SMTP tetap memakai TCP.\n- 'Koneksi data terpisah seperti FTP': MIME semua dalam satu pesan.\n- 'Simpan gambar di DNS': DNS hanya untuk resolusi nama, bukan penyimpanan file.\n\nEFEK SAMPING: Base64 membuat ukuran membesar sekitar 33%.",
+    "hint": "Waspada jebakan UDP atau koneksi TCP terpisah (FTP)!",
+    "id": "ch2_16",
+    "level": 3,
+    "options": [
+      "Mengganti protokol transport SMTP dari TCP menjadi UDP agar data biner bisa dikirim tanpa batasan karakter",
+      "Membuka koneksi TCP data terpisah seperti FTP khusus untuk lampiran biner, lalu menggabungkannya di penerima",
+      "Meng-encode data biner menjadi teks aman-ASCII (mis. Base64) lalu dikirim lewat SMTP biasa dan di-decode penerima",
+      "Menyimpan gambar di DNS server lalu hanya mengirim alamat IP-nya lewat SMTP sebagai teks biasa"
+    ],
+    "prompt": "Bagaimana cara MIME mengirim lampiran gambar/biner lewat sistem email SMTP?",
+    "topic": "MIME",
+    "trap": true,
+    "type": "mcq"
+  },
+  {
+    "answer": 1,
+    "chapter": "ch2",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: Lookup DNS normal: Local DNS ke Root, lalu ke TLD (.id), lalu ke Authoritative (kampus.ac.id). Tapi Local DNS MENYIMPAN (cache) alamat server yang pernah dihubungi.\n\nPENJELASAN:\nKarena alamat Authoritative server kampus.ac.id sudah ada di cache, Local DNS bisa langsung bertanya ke sana. Tidak perlu bertanya lagi ke Root ('siapa yang mengurus .id?') atau ke TLD ('siapa yang mengurus kampus.ac.id?').\n\nYANG DILEWATI: Root DNS dan TLD DNS.\n\nKENAPA OPSI LAIN SALAH:\n- 'Authoritative saja': justru Authoritative tetap dihubungi untuk mencari siakad.kampus.ac.id.\n- 'Local DNS dan Authoritative': keduanya tetap dipakai.\n- 'Tidak ada yang dilewati': caching justru dibuat untuk melewati langkah.",
+    "hint": "Local DNS bisa langsung bertanya ke Authoritative Server.",
+    "id": "ch2_17",
+    "level": 2,
+    "options": [
+      "Authoritative Server saja",
+      "Root DNS Server dan TLD DNS Server",
+      "Local DNS Server dan Authoritative Server",
+      "Tidak ada yang dilewati, semua tetap dihubungi"
+    ],
+    "prompt": "Jika Local DNS sudah meng-cache alamat Authoritative Server untuk domain 'kampus.ac.id', lalu host mencari 'siakad.kampus.ac.id', server DNS mana yang DILEWATI?",
+    "topic": "DNS Caching",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 0,
+    "chapter": "ch2",
+    "crit_sec": 18.0,
+    "explanation": "KONSEP: bind() 'menempelkan' socket ke alamat IP lokal dan nomor port tertentu, supaya sistem operasi tahu bahwa paket ke port itu milik proses ini.\n\nCONTOH: Web server memanggil bind(('', 80)) agar semua request ke port 80 sampai ke prosesnya.\n\nKENAPA OPSI LAIN SALAH:\n- 'Memulai koneksi TCP dari client': itu connect().\n- 'Mengirim datagram UDP': itu sendto().\n- 'Memutus koneksi': itu close().\n\nTIPS INGAT: bind = 'ikat' alamat & port ke socket. Biasanya dipanggil SERVER, karena server harus punya port tetap yang diketahui client.",
+    "hint": "Mengaitkan socket ke alamat lokal.",
+    "id": "ch2_18",
+    "level": 1,
+    "options": [
+      "Mengikat socket ke alamat IP lokal dan nomor port tertentu",
+      "Memulai koneksi TCP ke server dari sisi client (3-way handshake)",
+      "Mengirim datagram UDP ke alamat tujuan tanpa membuat koneksi",
+      "Memutus koneksi TCP yang sedang berjalan dan membebaskan port"
+    ],
+    "prompt": "Apa fungsi utama dari pemanggilan socket bind() pada server?",
+    "topic": "Socket API",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 1,
+    "chapter": "ch2",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: listen(backlog) mengubah socket server menjadi 'welcoming socket' yang pasif menunggu koneksi.\n\nARTI BACKLOG: Jumlah maksimum koneksi yang sudah datang tapi BELUM diambil oleh accept(). Kalau antrean ini penuh, koneksi baru bisa ditolak.\n\nANALOGI: Ruang tunggu klinik berisi 5 kursi (backlog = 5). Dokter memanggil pasien satu per satu (accept). Kalau kursi penuh, pasien baru tidak bisa masuk.\n\nKENAPA OPSI LAIN SALAH:\n- 'Ukuran segmen maksimum': itu MSS, bukan backlog.\n- 'Timeout': listen tidak punya parameter waktu.\n- 'Byte yang sudah di-ACK': itu urusan buffer kirim TCP.",
+    "hint": "Berkaitan dengan antrean koneksi sebelum accept().",
+    "id": "ch2_19",
+    "level": 2,
+    "options": [
+      "Ukuran maksimum segmen yang boleh diterima socket sebelum buffer penuh, dalam byte",
+      "Batas jumlah koneksi pending yang boleh mengantre sebelum diproses oleh accept()",
+      "Batas waktu tunggu (timeout) sebelum listen() menutup socket, dalam milidetik",
+      "Jumlah byte yang sudah di-ACK oleh receiver dan boleh dihapus dari buffer kirim"
+    ],
+    "prompt": "Pada pemanggilan listen(backlog) di server TCP, apa arti parameter 'backlog'?",
+    "topic": "Socket API",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 1,
+    "chapter": "ch2",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: Hit rate (p) = persentase request yang langsung dijawab oleh web cache lokal. Miss rate = 1 - p = request yang tetap harus mengambil dari server asli lewat access link.\n\nLANGKAH:\nMiss rate = 1 - 0,6 = 0,4 = 40%.\n\nKENAPA OPSI LAIN SALAH:\n- 60%: itu hit rate, justru yang TIDAK keluar ke internet.\n- 100%: kalau begitu, cache tidak berguna sama sekali.\n- 0%: cache tidak mungkin menyimpan semua objek (hit rate 100%).\n\nTIPS: Hit = dilayani di dalam. Miss = harus keluar. Yang membebani access link adalah MISS.",
+    "hint": "Cek Checklist Anti-Jebakan: Hit vs Miss Rate!",
+    "id": "ch2_20",
+    "level": 1,
+    "options": [
+      "60% (sama dengan hit rate)",
+      "40% (miss rate = 1 - 0,6)",
+      "100% (semua trafik tetap lewat access link)",
+      "0% (access link tidak dipakai sama sekali)"
+    ],
+    "prompt": "Sebuah organisasi memasang Web Cache dengan hit rate 60%. Bagian trafik sebesar berapa persen yang masih melewati access link ke internet?",
+    "topic": "Web Cache",
+    "trap": true,
+    "type": "mcq"
+  },
+  {
+    "answers": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "chapter": "ch2",
+    "crit_sec": 24.0,
+    "explanation": "KONSEP: HTTP stateless, jadi cookies menambahkan 'ingatan' dengan 4 komponen yang bekerja bersama.\n\nYANG BENAR (keempatnya):\n1) Set-Cookie di response: server memberi ID unik.\n2) Cookie di request berikutnya: browser mengirim balik ID itu.\n3) Cookie file di perangkat user: tempat browser menyimpan ID.\n4) Back-end database di server: mencocokkan ID dengan data user (keranjang belanja, login, dll.).\n\nYANG SALAH: Sertifikat CA milik HTTPS. Itu untuk membuktikan identitas server di TLS, bukan bagian dari cookies.\n\nCONTOH: Kamu menambah barang ke keranjang, tutup tab, buka lagi, dan barangnya masih ada. Itu kerja 4 komponen ini.",
+    "hint": "Ada 4 komponen yang benar di daftar ini.",
+    "id": "ch2_21",
+    "level": 1,
+    "options": [
+      "Header Set-Cookie di HTTP response",
+      "Header Cookie di HTTP request berikutnya",
+      "Cookie file di perangkat user (dikelola browser)",
+      "Back-end database di server (mapping Cookie ID <-> data user)",
+      "Sertifikat CA milik HTTPS"
+    ],
+    "prompt": "Pilih SEMUA yang termasuk 4 komponen utama mekanisme HTTP Cookies!",
+    "topic": "HTTP Cookies",
+    "trap": false,
+    "type": "multi"
+  },
+  {
+    "answers": [
+      0,
+      1
+    ],
+    "chapter": "ch2",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: MIME menambahkan header ke email untuk menjelaskan ISI pesan.\n\nYANG BENAR:\n- Content-Type: jenis data, mis. text/html, image/jpeg, application/pdf.\n- Content-Transfer-Encoding: cara data di-encode, mis. base64 atau quoted-printable.\n\nYANG SALAH:\n- If-Modified-Since: header HTTP untuk Conditional GET (web cache).\n- Set-Cookie: header HTTP untuk cookies.\n\nTIPS: Header MIME selalu berawalan 'Content-'.",
+    "hint": "Ada 2 header kunci MIME di cheatsheet.",
+    "id": "ch2_22",
+    "level": 1,
+    "options": [
+      "Content-Type",
+      "Content-Transfer-Encoding",
+      "If-Modified-Since",
+      "Set-Cookie"
+    ],
+    "prompt": "Pilih SEMUA header kunci yang digunakan oleh MIME pada email!",
+    "topic": "MIME Headers",
+    "trap": false,
+    "type": "multi"
+  },
+  {
+    "answers": [
+      0,
+      1,
+      3
+    ],
+    "chapter": "ch2",
+    "crit_sec": 24.0,
+    "explanation": "KONSEP: MIME = cara mengirim data non-ASCII lewat SMTP tanpa mengubah SMTP-nya.\n\nCEK SATU PER SATU:\n- 'Memungkinkan data biner lewat SMTP 7-bit': BENAR, itulah tujuan MIME.\n- 'Memakai encoding seperti Base64': BENAR. Base64 mengubah biner menjadi huruf/angka aman.\n- 'Mengganti SMTP agar jalan di atas UDP': SALAH. SMTP tetap di atas TCP; MIME hanya mengubah isi pesan.\n- 'Tidak membuka koneksi TCP terpisah seperti FTP': BENAR. Lampiran dikirim dalam pesan yang sama.\n\nJEBAKAN: Pernyataan negatif ('Tidak membuka...') bisa saja benar. Baca hati-hati.",
+    "hint": "Hati-hati jebakan UDP dan FTP!",
+    "id": "ch2_23",
+    "level": 2,
+    "options": [
+      "Memungkinkan pengiriman data biner/non-ASCII lewat SMTP 7-bit ASCII",
+      "Menggunakan encoding teks aman-ASCII seperti Base64",
+      "Mengganti protokol SMTP agar berjalan di atas UDP",
+      "Tidak membuka koneksi TCP data terpisah seperti FTP"
+    ],
+    "prompt": "Pilih SEMUA pernyataan yang BENAR mengenai MIME!",
+    "topic": "MIME Anti-Jebakan",
+    "trap": true,
+    "type": "multi"
+  },
+  {
+    "answers": [
+      0,
+      1,
+      2
+    ],
+    "chapter": "ch2",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: Server TCP punya urutan khas untuk menerima koneksi.\n\nYANG BENAR:\n- bind(): ikat socket ke IP & port server.\n- listen(backlog): jadikan socket pasif & siapkan antrean.\n- accept(): ambil 1 koneksi dari antrean & buat connectionSocket baru.\n\nYANG SALAH:\n- connect(): dipanggil oleh CLIENT TCP untuk memulai handshake.\n- sendto(): dipakai UDP untuk mengirim datagram tanpa koneksi.\n\nTIPS INGAT server: 'Bind-Listen-Accept' (BLA). Client cukup: connect.",
+    "hint": "Bedakan fungsi sisi server TCP vs client TCP vs UDP.",
+    "id": "ch2_24",
+    "level": 1,
+    "options": [
+      "bind()",
+      "listen(backlog)",
+      "accept()",
+      "connect()",
+      "sendto()"
+    ],
+    "prompt": "Pilih SEMUA fungsi socket yang secara khas dipanggil oleh SERVER TCP untuk menerima koneksi masuk!",
+    "topic": "TCP Server Socket",
+    "trap": false,
+    "type": "multi"
+  },
+  {
+    "answers": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "chapter": "ch2",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: Dengan Authoritative server sudah ter-cache di Local DNS, lookup menjadi pendek.\n\nCEK SATU PER SATU:\n- 'Melewati Root': BENAR, Root tidak perlu ditanya.\n- 'Melewati TLD': BENAR, TLD tidak perlu ditanya.\n- 'Total 4 pesan': BENAR. (1) Host ke Local DNS, (2) Local DNS ke Authoritative, (3) Authoritative ke Local DNS, (4) Local DNS ke Host.\n- 'Host tetap menghubungi Local DNS dulu': BENAR. Host selalu bertanya ke Local DNS-nya; cache ada di Local DNS, bukan di host.\n\nBANDINGKAN tanpa cache: 8 pesan (Host, Local, Root, Local, TLD, Local, Authoritative, Local, Host).\n\nJEBAKAN: Soal ini memang semua benar. Jangan ragu memilih semuanya kalau kamu sudah mengecek tiap pernyataan.",
+    "hint": "Ingat total pesan dan server mana yang dilewati.",
+    "id": "ch2_25",
+    "level": 2,
+    "options": [
+      "Lookup subdomain baru melewati Root DNS Server",
+      "Lookup subdomain baru melewati TLD DNS Server",
+      "Total pesan DNS yang terjadi adalah 4 pesan",
+      "Host tetap menghubungi Local DNS terlebih dahulu"
+    ],
+    "prompt": "Pilih SEMUA pernyataan yang BENAR ketika Authoritative DNS Server sudah di-cache di Local DNS!",
+    "topic": "DNS Caching",
+    "trap": false,
+    "type": "multi"
+  },
+  {
+    "answers": [
+      0,
+      1,
+      2
+    ],
+    "chapter": "ch2",
+    "crit_sec": 24.0,
+    "explanation": "KONSEP: Gabungan materi web cache, Conditional GET, dan Accept-Language.\n\nCEK SATU PER SATU:\n- 'Utilisasi access link memakai (1 - p)': BENAR. Hanya request yang MISS yang keluar ke internet.\n- 'Hit rate naik, beban access link turun': BENAR. Makin banyak dilayani cache, makin sedikit yang keluar.\n- 'Conditional GET memakai If-Modified-Since': BENAR.\n- 'Default q pada Accept-Language = 0.0': SALAH. Default q = 1.0 (prioritas tertinggi). q = 0 justru berarti 'jangan pakai bahasa ini'.\n\nTIPS: Hafalkan 'tanpa q = 1.0'.",
+    "hint": "Cek rumus Web Cache Utilization dan Conditional GET.",
+    "id": "ch2_26",
+    "level": 2,
+    "options": [
+      "Utilisasi access link dengan cache memakai faktor (1 - p), di mana p adalah hit rate",
+      "Semakin tinggi hit rate (p), semakin kecil beban trafik di access link",
+      "Conditional GET memakai header If-Modified-Since",
+      "Nilai default q pada Accept-Language jika tidak ditulis adalah 0.0"
+    ],
+    "prompt": "Pilih SEMUA pernyataan yang BENAR mengenai HTTP dan Web Cache!",
+    "topic": "HTTP & Web Cache",
+    "trap": true,
+    "type": "multi"
+  },
+  {
+    "chapter": "ch2",
+    "crit_sec": 25.0,
+    "explanation": "KONSEP: Karena Local DNS sudah tahu alamat Authoritative server, Root dan TLD dilewati sehingga hanya ada 4 pesan.\n\nURUTAN:\n1) Host ke Local DNS: 'Berapa IP siakad.kampus.ac.id?'\n2) Local DNS ke Authoritative DNS (langsung, tanpa Root & TLD): 'Berapa IP siakad?'\n3) Authoritative ke Local DNS: 'IP-nya 10.x.x.x.'\n4) Local DNS ke Host: meneruskan jawaban (dan menyimpannya di cache).\n\nPOLA: Pertanyaan berjalan keluar (Host, Local, Authoritative), jawaban kembali menelusuri jalur yang sama.\n\nBONUS: Local DNS juga meng-cache jawaban akhir, sehingga request berikutnya ke siakad bisa langsung dijawab (2 pesan saja).",
+    "hint": "Mulai dari Host bertanya sampai jawaban kembali ke Host.",
+    "id": "ch2_27",
+    "items": [
+      "Host -> Local DNS (query subdomain)",
+      "Local DNS -> Authoritative DNS (query langsung, skip Root & TLD)",
+      "Authoritative DNS -> Local DNS (kirim IP address)",
+      "Local DNS -> Host (kirim hasil resolusi IP)"
+    ],
+    "level": 3,
+    "prompt": "Urutkan alur 4 pesan DNS ketika Authoritative Server sudah ter-cache di Local DNS!",
+    "topic": "DNS Caching",
+    "trap": false,
+    "type": "order"
+  },
+  {
+    "chapter": "ch2",
+    "crit_sec": 24.0,
+    "explanation": "KONSEP: Prioritas bahasa ditentukan nilai q, bukan urutan tulisan. Tanpa q berarti q = 1.0.\n\nLANGKAH:\n- en-gb;q=0.6 berarti 0.6\n- en;q=0.1 berarti 0.1\n- en-us (tanpa q) berarti 1.0\n- id;q=0.8 berarti 0.8\n\nURUTAN TERTINGGI KE TERENDAH: en-us (1.0) > id (0.8) > en-gb (0.6) > en (0.1).\n\nJEBAKAN: en-us ditulis di urutan ketiga, tapi justru prioritas tertinggi.",
+    "hint": "Ingat bahasa tanpa q punya default q = 1.0!",
+    "id": "ch2_28",
+    "items": [
+      "en-us (default q = 1.0)",
+      "id (q = 0.8)",
+      "en-gb (q = 0.6)",
+      "en (q = 0.1)"
+    ],
+    "level": 2,
+    "prompt": "Urutkan bahasa pada 'Accept-Language: en-gb;q=0.6, en;q=0.1, en-us, id;q=0.8' dari PRIORITAS TERTINGGI ke TERENDAH!",
+    "topic": "Accept-Language",
+    "trap": true,
+    "type": "order"
+  },
+  {
+    "chapter": "ch2",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: Server TCP menyiapkan socket dalam 3 langkah berurutan sebelum bisa berkomunikasi dengan client.\n\nURUTAN:\n1) bind(): beri socket alamat (IP & port) supaya client tahu harus menghubungi ke mana.\n2) listen(backlog): ubah menjadi socket pasif yang siap menerima, dengan antrean sebesar backlog.\n3) accept(): tunggu client datang, lalu kembalikan connectionSocket BARU khusus untuk client itu.\n\nKENAPA URUTANNYA HARUS BEGITU: Tidak bisa listen tanpa alamat (bind), dan tidak bisa accept kalau socket belum mendengarkan (listen).\n\nCATATAN: Welcoming socket tetap ada untuk client berikutnya; tiap client mendapat connectionSocket sendiri.",
+    "hint": "Ikat port -> mode pasif -> terima koneksi.",
+    "id": "ch2_29",
+    "items": [
+      "bind() — ikat socket ke IP lokal & port",
+      "listen(backlog) — masuk mode pasif & tentukan batas antrean",
+      "accept() — tunggu koneksi masuk & kembalikan connectionSocket baru"
+    ],
+    "level": 1,
+    "prompt": "Urutkan tahapan pemanggilan fungsi socket pada SERVER TCP hingga mendapatkan connectionSocket baru!",
+    "topic": "TCP Server Socket",
+    "trap": false,
+    "type": "order"
+  },
+  {
+    "chapter": "ch2",
+    "crit_sec": 25.0,
+    "explanation": "KONSEP: Alur cookies dari kunjungan pertama sampai kunjungan berikutnya.\n\nURUTAN:\n1) Kunjungan pertama: server membuat ID unik (mis. 1678) dan mengirimnya lewat header 'Set-Cookie: 1678'.\n2) Browser menyimpan ID itu di cookie file perangkat user.\n3) Request berikutnya ke situs yang sama: browser otomatis menambahkan header 'Cookie: 1678'.\n4) Server mencocokkan 1678 di back-end database untuk mengenali user dan menampilkan data miliknya.\n\nTIPS: Server memberi, browser menyimpan, browser mengirim balik, server mencocokkan.",
+    "hint": "Server buat ID -> simpan di browser -> dikirim lagi -> dicocokkan di DB.",
+    "id": "ch2_30",
+    "items": [
+      "Server mengirim header Set-Cookie pada HTTP response pertama",
+      "Browser menyimpan Cookie ID di cookie file perangkat user",
+      "Pada request berikutnya, browser menyertakan header Cookie",
+      "Server mencocokkan Cookie ID dengan back-end database"
+    ],
+    "level": 2,
+    "prompt": "Urutkan alur kerja 4 komponen HTTP Cookies dari kunjungan pertama user hingga request berikutnya!",
+    "topic": "HTTP Cookies",
+    "trap": false,
+    "type": "order"
+  },
+  {
+    "answers": [
+      "110",
+      "110.0"
+    ],
+    "chapter": "ch3",
+    "crit_sec": 35.0,
+    "explanation": "KONSEP: EstimatedRTT memakai rata-rata bergerak berbobot (EWMA). Nilai lama lebih berpengaruh (87,5%), sampel baru hanya 12,5%, supaya estimasi tidak 'kaget' oleh satu lonjakan.\n\nRUMUS: Est_baru = (1 - alpha) x Est_lama + alpha x SampleRTT.\n\nLANGKAH:\n1) (1 - 0,125) x 100 = 0,875 x 100 = 87,5 ms.\n2) 0,125 x 180 = 22,5 ms.\n3) Est_baru = 87,5 + 22,5 = 110 ms.\n\nPERHATIKAN: SampleRTT melonjak ke 180, tapi estimasi hanya naik dari 100 ke 110. Itulah efek 'penghalusan'.",
+    "hint": "Rumus: (1 - alpha) * Est_lama + alpha * SampleRTT.",
+    "id": "ch3_01",
+    "level": 2,
+    "numeric": true,
+    "prompt": "Diketahui Est_lama = 100 ms, SampleRTT = 180 ms, dan alpha = 0,125.\nHitung EstimatedRTT baru dalam ms!",
+    "tolerance": 0.01,
+    "topic": "EstimatedRTT",
+    "trap": false,
+    "type": "short",
+    "unit": "ms"
+  },
+  {
+    "answers": [
+      "17.5",
+      "17.50"
+    ],
+    "chapter": "ch3",
+    "crit_sec": 35.0,
+    "explanation": "KONSEP: DevRTT mengukur seberapa jauh SampleRTT biasanya menyimpang dari EstimatedRTT (RFC 6298).\n\nRUMUS: DevRTT = (1 - beta) x Dev_lama + beta x |SampleRTT - Est_lama|.\n\nLANGKAH:\n1) Selisih = |140 - 100| = 40 ms.\n2) (1 - 0,25) x 10 = 0,75 x 10 = 7,5 ms.\n3) 0,25 x 40 = 10 ms.\n4) DevRTT = 7,5 + 10 = 17,5 ms.\n\nJEBAKAN:\n- Memakai alpha (0,125), padahal DevRTT memakai beta (0,25).\n- Memakai EstimatedRTT BARU untuk selisih; sesuai soal, gunakan Est_lama.\n\nLANJUTAN: DevRTT ini dipakai di TimeoutInterval = EstimatedRTT + 4 x DevRTT.",
+    "hint": "Rumus: (1 - beta) * Dev_lama + beta * |Sample - Est_lama|.",
+    "id": "ch3_02",
+    "level": 3,
+    "numeric": true,
+    "prompt": "Diketahui Dev_lama = 10 ms, Est_lama = 100 ms, SampleRTT = 140 ms, dan beta = 0,25.\nHitung DevRTT baru (RFC 6298) dalam ms!",
+    "tolerance": 0.01,
+    "topic": "DevRTT (RFC 6298)",
+    "trap": false,
+    "type": "short",
+    "unit": "ms"
+  },
+  {
+    "answers": [
+      "180",
+      "180.0"
+    ],
+    "chapter": "ch3",
+    "crit_sec": 25.0,
+    "explanation": "KONSEP: TimeoutInterval = EstimatedRTT + 4 x DevRTT (RFC 6298).\n\nLANGKAH:\n1) 4 x DevRTT = 4 x 15 = 60 ms.\n2) TimeoutInterval = 120 + 60 = 180 ms.\n\nARTINYA: Sender menunggu 180 ms sebelum menganggap segmen hilang.\n\nKENAPA DITAMBAH 4 x DevRTT: Sebagai 'bantalan'. RTT tidak selalu sama; kalau timeout tepat sama dengan rata-rata, separuh segmen akan dianggap hilang padahal hanya sedikit terlambat.",
+    "hint": "Rumus: EstimatedRTT + 4 x DevRTT.",
+    "id": "ch3_03",
+    "level": 1,
+    "numeric": true,
+    "prompt": "Jika EstimatedRTT = 120 ms dan DevRTT = 15 ms, berapa nilai TimeoutInterval TCP dalam ms?",
+    "tolerance": 0.01,
+    "topic": "TimeoutInterval",
+    "trap": false,
+    "type": "short",
+    "unit": "ms"
+  },
+  {
+    "answers": [
+      "1011"
+    ],
+    "chapter": "ch3",
+    "crit_sec": 40.0,
+    "explanation": "KONSEP: Internet checksum = jumlahkan, wraparound carry, lalu invert.\n\nLANGKAH:\n1) Jumlahkan:\n     1010\n   + 1001\n   ------\n    10011  (5 bit: ada carry 1 keluar dari kiri)\n2) Wraparound: buang carry dan tambahkan +1 ke kanan.\n   0011 + 0001 = 0100.\n3) Invert semua bit: 0100 menjadi 1011.\n\nCHECKSUM = 1011.\n\nCEK: 1010 + 1001 + 1011 (dengan wraparound) = 1111. Semua bit 1 berarti tidak ada error.",
+    "hint": "Jumlahkan -> wraparound carry keluar MSB (+1) -> invert semua bit!",
+    "id": "ch3_04",
+    "level": 2,
+    "numeric": false,
+    "prompt": "Hitung Internet Checksum (4-bit) dari dua word biner berikut:\nWord 1 = 1010\nWord 2 = 1001",
+    "topic": "Internet Checksum",
+    "trap": true,
+    "type": "short",
+    "unit": "4-bit biner"
+  },
+  {
+    "answers": [
+      "01110111"
+    ],
+    "chapter": "ch3",
+    "crit_sec": 40.0,
+    "explanation": "KONSEP: Langkahnya sama: jumlahkan, wraparound jika ada carry, lalu invert.\n\nLANGKAH:\n1) Jumlahkan:\n     01010101\n   + 00110011\n   ----------\n     10001000\n2) Tidak ada carry keluar dari bit paling kiri (hasil tetap 8 bit), jadi TIDAK perlu wraparound.\n3) Invert semua bit: 10001000 menjadi 01110111.\n\nCHECKSUM = 01110111.\n\nJEBAKAN: Menambahkan +1 padahal tidak ada carry, atau lupa menulis angka 0 di depan (01110111 harus tetap 8 bit).",
+    "hint": "Jumlahkan biner, cek apakah ada carry keluar MSB, lalu invert semua bit.",
+    "id": "ch3_05",
+    "level": 2,
+    "numeric": false,
+    "prompt": "Hitung Internet Checksum (8-bit) dari dua word biner berikut:\nWord 1 = 01010101\nWord 2 = 00110011",
+    "topic": "Internet Checksum",
+    "trap": false,
+    "type": "short",
+    "unit": "8-bit biner"
+  },
+  {
+    "answers": [
+      "500"
+    ],
+    "chapter": "ch3",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: ACK TCP bersifat kumulatif. Nomor ACK = nomor byte BERIKUTNYA yang diharapkan receiver.\n\nPENJELASAN:\nByte 0 sampai 499 sudah diterima lengkap tanpa celah. Byte berikutnya yang diharapkan adalah 500, jadi ACK = 500.\n\nARTI ACK 500: 'Semua byte SEBELUM 500 sudah kuterima. Kirim mulai byte 500.'\n\nJEBAKAN: Menjawab 499. ACK menunjuk byte yang DITUNGGU, bukan byte terakhir yang diterima.",
+    "hint": "Cumulative ACK = byte berikutnya yang diharapkan (next expected byte).",
+    "id": "ch3_06",
+    "level": 1,
+    "numeric": true,
+    "prompt": "Receiver TCP telah menerima byte 0 sampai 499 secara berurutan tanpa gap.\nNomor ACK berapa yang akan dikirimkan oleh receiver?",
+    "tolerance": 0.001,
+    "topic": "TCP Cumulative ACK",
+    "trap": false,
+    "type": "short",
+    "unit": "ACK #"
+  },
+  {
+    "answers": [
+      "rwnd",
+      "receive window"
+    ],
+    "chapter": "ch3",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: Flow control mencegah sender membanjiri buffer RECEIVER.\n\nJAWABAN: rwnd (receive window). Receiver menulis sisa ruang buffer-nya di field ini pada setiap segmen yang dikirim balik ke sender.\n\nCARA KERJA: Sender menjaga data yang belum di-ACK ≤ rwnd. Kalau rwnd = 0, sender berhenti sementara.\n\nBEDAKAN: cwnd (congestion window) untuk congestion control, dan TIDAK dikirim di header; hanya disimpan sender.",
+    "hint": "Hati-hati: jangan tertukar dengan cwnd yang tidak ada di header TCP!",
+    "id": "ch3_07",
+    "level": 1,
+    "numeric": false,
+    "prompt": "Sebutkan nama field 4-huruf di header TCP yang digunakan receiver untuk mengiklankan sisa ruang buffer (Flow Control)!",
+    "topic": "TCP Flow Control",
+    "trap": true,
+    "type": "short",
+    "unit": "field"
+  },
+  {
+    "answers": [
+      "8",
+      "8.0"
+    ],
+    "chapter": "ch3",
+    "crit_sec": 25.0,
+    "explanation": "KONSEP: Setiap kali TCP mendeteksi loss (timeout maupun 3 duplicate ACK), ssthresh diset ke SETENGAH cwnd saat itu.\n\nLANGKAH:\nssthresh baru = cwnd / 2 = 16 / 2 = 8 MSS.\n\nLANJUTAN DI TAHOE: cwnd = 1 MSS, lalu Slow Start (1, 2, 4, 8). Begitu mencapai ssthresh 8, berganti ke Congestion Avoidance (naik +1 per RTT).\n\nJEBAKAN: Menjawab 1 MSS. Itu nilai cwnd, bukan ssthresh.",
+    "hint": "Setiap kali loss, ssthresh baru = cwnd / 2.",
+    "id": "ch3_08",
+    "level": 2,
+    "numeric": true,
+    "prompt": "Pada TCP Tahoe, terjadi event loss (3 Duplicate ACKs) ketika cwnd = 16 MSS.\nBerapa nilai ssthresh baru dalam MSS?",
+    "tolerance": 0.01,
+    "topic": "TCP Congestion Control",
+    "trap": false,
+    "type": "short",
+    "unit": "MSS"
+  },
+  {
+    "answers": [
+      "11",
+      "11.0"
+    ],
+    "chapter": "ch3",
+    "crit_sec": 30.0,
+    "explanation": "KONSEP: TCP Reno, saat menerima 3 duplicate ACK, masuk Fast Recovery dan TIDAK jatuh ke 1 MSS.\n\nLANGKAH:\n1) ssthresh = cwnd / 2 = 16 / 2 = 8 MSS.\n2) cwnd = ssthresh + 3 = 8 + 3 = 11 MSS.\n\nKENAPA +3: Tiap duplicate ACK berarti 1 segmen sudah sampai di receiver (keluar dari jaringan). 3 dup ACK = 3 segmen keluar, jadi ada ruang untuk 3 segmen lagi.\n\nBANDINGKAN TAHOE: ssthresh = 8, cwnd = 1 MSS (Slow Start).\n\nJEBAKAN: Menjawab 8 (lupa +3) atau 1 (tertukar dengan Tahoe/timeout).",
+    "hint": "Ingat rumus Reno: ssthresh = cwnd/2, lalu cwnd = ssthresh + 3 MSS!",
+    "id": "ch3_09",
+    "level": 3,
+    "numeric": true,
+    "prompt": "Pada TCP Reno (Congestion Avoidance), terjadi 3 Duplicate ACKs saat cwnd = 16 MSS.\nBerapa nilai cwnd segera setelah masuk state Fast Recovery (dalam MSS)?",
+    "tolerance": 0.01,
+    "topic": "TCP Reno (Fast Recovery)",
+    "trap": true,
+    "type": "short",
+    "unit": "MSS"
+  },
+  {
+    "answers": [
+      "40",
+      "40.0"
+    ],
+    "chapter": "ch3",
+    "crit_sec": 35.0,
+    "explanation": "KONSEP: TCP adil per KONEKSI. Aplikasi yang membuka banyak koneksi mendapat porsi lebih besar.\n\nLANGKAH:\n1) Total koneksi = k + m = 3 + 2 = 5.\n2) Jatah per koneksi = 100 / 5 = 20 Mbps.\n3) Aplikasi baru punya m = 2 koneksi, jadi 2 x 20 = 40 Mbps.\n\nRUMUS CEPAT: R x m / (k + m) = 100 x 2 / 5 = 40.\n\nPELAJARAN: Inilah sebabnya browser & download manager membuka banyak koneksi paralel. Mereka 'mengambil' porsi lebih dari aplikasi lain.\n\nJEBAKAN: Menjawab 20 (hanya porsi satu koneksi) atau 50 (membagi rata per aplikasi).",
+    "hint": "Rumus TCP Fairness: (m / (k + m)) * R.",
+    "id": "ch3_10",
+    "level": 3,
+    "numeric": true,
+    "prompt": "Link bottleneck R = 100 Mbps sudah dipakai k = 3 koneksi TCP eksisting.\nSebuah aplikasi baru membuka m = 2 koneksi TCP paralel. Berapa total Mbps yang diperoleh aplikasi baru tersebut?",
+    "tolerance": 0.01,
+    "topic": "TCP Fairness",
+    "trap": true,
+    "type": "short",
+    "unit": "Mbps"
+  },
+  {
+    "answers": [
+      "12",
+      "12.0"
+    ],
+    "chapter": "ch3",
+    "crit_sec": 30.0,
+    "explanation": "KONSEP: TCP berbagi bandwidth bottleneck sama rata per koneksi.\n\nLANGKAH:\n1) Total koneksi = k + 1 = 4 + 1 = 5.\n2) Jatah per koneksi = 60 / 5 = 12 Mbps.\n\nARTINYA: Begitu koneksi baru masuk, keempat koneksi lama juga turun dari 15 menjadi 12 Mbps.\n\nCATATAN: Ini kondisi ideal (RTT sama, semua di congestion avoidance). Di dunia nyata pembagiannya kira-kira saja.",
+    "hint": "1 koneksi baru mendapat R / (k + 1).",
+    "id": "ch3_11",
+    "level": 2,
+    "numeric": true,
+    "prompt": "Link bottleneck R = 60 Mbps sedang dipakai oleh k = 4 koneksi TCP eksisting.\nJika 1 koneksi TCP baru (m = 1) bergabung, berapa Mbps jatah bandwidth koneksi baru tersebut?",
+    "tolerance": 0.01,
+    "topic": "TCP Fairness",
+    "trap": false,
+    "type": "short",
+    "unit": "Mbps"
+  },
+  {
+    "answer": 0,
+    "chapter": "ch3",
+    "crit_sec": 18.0,
+    "explanation": "KONSEP: Demultiplexing = memilih socket mana yang menerima segmen yang datang. UDP cukup melihat ALAMAT TUJUAN.\n\nJAWABAN: 2-tuple (dest IP, dest port).\n\nAKIBATNYA: Dua pengirim berbeda yang mengirim ke port tujuan yang sama masuk ke SATU socket UDP yang sama. Aplikasi bisa tahu pengirimnya lewat recvfrom().\n\nKENAPA OPSI LAIN SALAH:\n- (source IP, source port): sumber tidak dipakai untuk memilih socket UDP.\n- 4-tuple: itu cara TCP, karena TCP punya socket per koneksi.\n- Sequence number: UDP tidak punya sequence number.\n\nTIPS: UDP = 2 (tujuan saja). TCP = 4 (sumber + tujuan).",
+    "hint": "Bandingkan tuple UDP (2-tuple) vs TCP (4-tuple).",
+    "id": "ch3_12",
+    "level": 1,
+    "options": [
+      "2-tuple: (dest IP, dest port)",
+      "2-tuple: (source IP, source port)",
+      "4-tuple: (source IP, source port, dest IP, dest port)",
+      "Hanya nomor sequence number"
+    ],
+    "prompt": "UDP melakukan demultiplexing segmen ke socket tujuan berdasarkan...",
+    "topic": "Demultiplexing Socket",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 1,
+    "chapter": "ch3",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: Socket TCP diidentifikasi oleh 4-tuple: (source IP, source port, dest IP, dest port). Setiap koneksi punya socket sendiri.\n\nPENJELASAN:\nDua segmen ini sama di 3 elemen, tapi source IP-nya berbeda, sehingga 4-tuple-nya berbeda. Artinya mereka berasal dari dua koneksi berbeda dan masuk ke dua socket TCP berbeda.\n\nCONTOH NYATA: Web server port 80 melayani ribuan browser sekaligus. Semua menuju dest port 80, tapi masing-masing mendapat socket sendiri karena IP/port sumbernya berbeda.\n\nKENAPA OPSI LAIN SALAH:\n- 'Socket SAMA karena dest sama': itu cara UDP (2-tuple).\n- 'Dibuang karena bentrok': tidak ada bentrok, 4-tuple-nya unik.\n- 'Ke socket UDP': ini segmen TCP.",
+    "hint": "TCP menggunakan 4-tuple lengkap!",
+    "id": "ch3_13",
+    "level": 2,
+    "options": [
+      "Masuk ke socket TCP yang SAMA karena dest IP dan dest port keduanya sama",
+      "Masuk ke socket TCP yang BERBEDA karena 4-tuple berbeda pada source IP",
+      "Salah satu segmen otomatis dibuang oleh IP layer karena port tujuan bentrok",
+      "Keduanya diarahkan ke satu socket UDP karena hanya dilihat dest port-nya"
+    ],
+    "prompt": "Dua segmen TCP masuk ke server dengan source port, dest IP, dan dest port yang SAMA PERSIS, tetapi source IP-nya BERBEDA.\nKe mana kedua segmen tersebut diarahkan?",
+    "topic": "Demultiplexing Socket",
+    "trap": true,
+    "type": "mcq"
+  },
+  {
+    "answer": 0,
+    "chapter": "ch3",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: Internet checksum hanya MENJUMLAHKAN semua word. Kalau dua error saling meniadakan, jumlahnya tetap sama sehingga checksum terlihat benar.\n\nCONTOH (pakai angka desimal agar mudah):\n- Asli: 5 + 6 = 11.\n- Rusak: 5 berubah jadi 3 (-2) dan 6 berubah jadi 8 (+2). Jumlah 3 + 8 = 11.\nJumlah sama, jadi error lolos tanpa terdeteksi!\n\nKENAPA OPSI LAIN SALAH:\n- 'Hanya menghitung header IP': checksum TCP/UDP mencakup header DAN data.\n- 'Hanya untuk UDP': TCP juga punya checksum.\n- 'Tidak bisa mendeteksi 1-bit error': justru 1-bit error SELALU terdeteksi, karena mengubah jumlahnya.\n\nPELAJARAN: Checksum murah tapi lemah. Link layer memakai CRC yang jauh lebih kuat.",
+    "hint": "Ingat contoh angka 5->3 dan 6->8 di tabel RDT.",
+    "id": "ch3_14",
+    "level": 3,
+    "options": [
+      "Jika terjadi 2 error yang saling meniadakan sehingga jumlah total tetap sama (mis. 5->3 dan 6->8, jumlah tetap 11)",
+      "Karena checksum hanya menghitung header alamat IP pengirim, sehingga perubahan pada isi data tidak pernah terlihat",
+      "Karena checksum hanya bekerja pada segmen UDP, sedangkan segmen TCP tidak pernah dihitung checksum-nya sama sekali",
+      "Karena checksum tidak bisa mendeteksi 1-bit error, hanya error yang mengubah lebih dari separuh bit dalam satu word"
+    ],
+    "prompt": "Mengapa mekanisme Internet Checksum bisa GAGAL mendeteksi bit error pada suatu segmen?",
+    "topic": "RDT Checksum",
+    "trap": true,
+    "type": "mcq"
+  },
+  {
+    "answer": 1,
+    "chapter": "ch3",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: rdt2.2 menghapus NAK. Sebagai gantinya, receiver mengirim ACK untuk paket TERAKHIR yang diterima dengan BENAR.\n\nCONTOH:\n1) Paket seq 0 tiba dengan benar: receiver mengirim ACK 0.\n2) Paket seq 1 tiba RUSAK: receiver mengirim ACK 0 lagi (duplicate ACK).\n3) Sender melihat ACK 0, padahal mengharapkan ACK 1. Sender tahu paket 1 bermasalah dan mengirim ulang.\n\nKENAPA OPSI LAIN SALAH:\n- 'Diam saja sampai timeout': rdt2.2 belum memakai timer (timer baru ada di rdt3.0).\n- 'Kirim NAK': rdt2.2 justru NAK-free.\n- 'Kirim ulang data rusak': tidak ada gunanya bagi sender.\n\nPENTING: Ide duplicate ACK ini nanti dipakai TCP (fast retransmit).",
+    "hint": "Di rdt2.2 tidak ada paket NAK, hanya ACK + sequence number.",
+    "id": "ch3_15",
+    "level": 2,
+    "options": [
+      "Receiver diam saja dan membiarkan timer sender habis sehingga sender mengirim ulang sendiri",
+      "Receiver mengirim ACK dengan sequence number paket terakhir yang diterima dengan benar (duplicate ACK)",
+      "Receiver mengirim paket NAK berisi sequence number paket yang rusak agar dikirim ulang",
+      "Receiver mengirim ulang data mentah yang rusak ke sender sebagai tanda bahwa terjadi bit error"
+    ],
+    "prompt": "Pada protokol rdt2.2 (NAK-free), bagaimana receiver memberi tahu sender bahwa paket terakhir yang datang mengalami kerusakan bit?",
+    "topic": "RDT Protocol",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 0,
+    "chapter": "ch3",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: Pada Stop-and-Wait, sender mengirim 1 paket lalu MENUNGGU ACK sebelum mengirim paket berikutnya.\n\nPENJELASAN:\nPada satu waktu hanya ada 1 paket yang belum di-ACK. Receiver hanya perlu membedakan 'ini paket BARU' atau 'ini ULANGAN paket sebelumnya'. Untuk dua kemungkinan itu, cukup 2 nomor: 0 dan 1 (bergantian).\n\nKENAPA OPSI LAIN SALAH:\n- 'Header tidak mendukung angka > 1': bukan alasan desainnya.\n- 'Tidak punya timer': rdt3.0 justru menambahkan countdown timer.\n- 'Pipelining window 16': rdt3.0 tidak pipelined; pipelining butuh lebih banyak nomor.\n\nTIPS: Jumlah nomor urut yang dibutuhkan sebanding dengan jumlah paket yang boleh 'di udara' sekaligus.",
+    "hint": "Berapa banyak paket unACKed yang boleh berada di udara pada Stop-and-Wait?",
+    "id": "ch3_16",
+    "level": 1,
+    "options": [
+      "Karena hanya ada maksimal 1 paket unACKed yang berada di udara pada satu waktu",
+      "Karena format header rdt3.0 memang tidak mendukung angka sequence lebih dari 1",
+      "Karena rdt3.0 tidak memiliki countdown timer sehingga urutan cukup ditandai 0/1",
+      "Karena rdt3.0 menggunakan pipelining dengan window ukuran 16 paket sekaligus"
+    ],
+    "prompt": "Mengapa pada rdt3.0 (Stop-and-Wait) cukup menggunakan dua sequence number saja (0 dan 1)?",
+    "topic": "RDT 3.0",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 1,
+    "chapter": "ch3",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: Sliding window membatasi berapa banyak paket yang boleh dikirim tanpa menunggu ACK (ukuran N).\n\n4 JENIS SLOT:\n1) Sudah dikirim & sudah di-ACK (di kiri window).\n2) Sudah dikirim, belum di-ACK (dalam window).\n3) USABLE: dalam window, BELUM dikirim. Boleh langsung dikirim.\n4) Di luar batas kanan window: belum boleh dikirim.\n\nKENAPA OPSI LAIN SALAH:\n- 'Di luar batas kanan': harus menunggu window bergeser.\n- 'Sudah dikirim & di-ACK': sudah selesai, tidak perlu dikirim lagi.\n- 'Seluruh file sekaligus': melanggar batas window.\n\nTIPS: Window bergeser ke kanan setiap ACK paling kiri diterima.",
+    "hint": "Perhatikan batas kanan window!",
+    "id": "ch3_17",
+    "level": 1,
+    "options": [
+      "Semua slot di luar batas kanan window yang belum pernah dikirim",
+      "Hanya slot yang berada di dalam window saat ini dan belum dikirim",
+      "Hanya slot yang sudah dikirim dan sudah di-ACK oleh receiver",
+      "Seluruh paket dalam file sekaligus tanpa memperhatikan window"
+    ],
+    "prompt": "Pada mekanisme Sliding Window berukuran N, slot mana saja yang berstatus 'usable' (boleh langsung dikirim)?",
+    "topic": "Sliding Window",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 1,
+    "chapter": "ch3",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: RFC 5681 mengatur KAPAN receiver TCP mengirim ACK. Tujuannya mengurangi jumlah ACK tanpa memperlambat sender.\n\nKASUS INI: Segmen in-order tiba dan TIDAK ada ACK lain yang tertunda.\nAksi: Delayed ACK. Tunggu sampai 500 ms. Kalau segmen berikutnya datang dalam waktu itu, cukup kirim SATU ACK kumulatif untuk keduanya.\n\n4 ATURAN RFC 5681:\n1) In-order, tidak ada ACK tertunda: Delayed ACK (tunggu ≤ 500 ms).\n2) In-order, sudah ada 1 ACK tertunda: segera kirim 1 ACK kumulatif.\n3) Out-of-order (ada gap): segera kirim duplicate ACK.\n4) Mengisi ujung bawah gap: segera kirim ACK.\n\nKENAPA OPSI LAIN SALAH: Duplicate ACK hanya untuk gap. Membuang segmen dan rwnd = 0 tidak relevan di sini.",
+    "hint": "Cek baris pertama tabel Aturan Pengiriman ACK (RFC 5681).",
+    "id": "ch3_18",
+    "level": 2,
+    "options": [
+      "Segera mengirim duplicate ACK untuk segmen in-order terakhir",
+      "Delayed ACK — menunggu maksimal 500 ms untuk segmen in-order berikutnya",
+      "Membuang segmen tersebut dan meminta sender melakukan retransmit",
+      "Menurunkan rwnd menjadi 0 sampai buffer receiver kosong lagi"
+    ],
+    "prompt": "Menurut RFC 5681, jika receiver TCP menerima 1 segmen in-order dan TIDAK ada ACK lain yang sedang tertunda, aksi receiver adalah...",
+    "topic": "RFC 5681 ACK Rules",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 1,
+    "chapter": "ch3",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: Saat segmen mengisi UJUNG BAWAH gap (segmen yang hilang akhirnya tiba), receiver harus SEGERA mengirim ACK.\n\nKENAPA SEGERA: Sender sedang menunggu kabar bahwa segmen yang hilang sudah sampai. ACK cepat membuat sender bisa melanjutkan pengiriman tanpa membuang waktu.\n\nCONTOH: Receiver punya segmen 1, 2, 4 (3 hilang). Segmen 3 tiba. Receiver langsung mengirim ACK yang menunjuk byte setelah segmen 4 (karena 4 juga sudah ada di buffer).\n\nKENAPA OPSI LAIN SALAH:\n- 'Delayed ACK 500 ms': hanya untuk in-order tanpa ACK tertunda.\n- 'Dibuang karena duplikat': segmen ini justru yang ditunggu.\n- 'NAK': TCP tidak memakai NAK.",
+    "hint": "Jangan tertukar dengan Delayed ACK!",
+    "id": "ch3_19",
+    "level": 2,
+    "options": [
+      "Menunggu 500 ms (Delayed ACK)",
+      "Segera mengirim immediate ACK",
+      "Membuang segmen karena dianggap duplikat",
+      "Mengirim NAK ke sender"
+    ],
+    "prompt": "Menurut RFC 5681, apa aksi TCP receiver saat menerima segmen yang mengisi UJUNG BAWAH GAP (lower end of gap)?",
+    "topic": "RFC 5681 ACK Rules",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answer": 0,
+    "chapter": "ch3",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: Tahoe dan Reno sama-sama memotong ssthresh = cwnd/2 saat loss. Bedanya ada pada nilai cwnd setelah 3 duplicate ACK.\n\nPERBANDINGAN SAAT 3 DUP ACK:\n- Tahoe: cwnd = 1 MSS, lalu Slow Start lagi (naik dari bawah).\n- Reno: cwnd = ssthresh + 3 MSS, lalu Fast Recovery (tidak jatuh ke bawah).\n\nKENAPA RENO LEBIH 'SANTAI': 3 duplicate ACK berarti 3 segmen sesudahnya masih sampai ke receiver. Jaringan masih jalan; hanya 1 segmen yang hilang. Jadi tidak perlu reset total.\n\nCONTOH (cwnd = 16): ssthresh = 8. Tahoe: cwnd = 1. Reno: cwnd = 8 + 3 = 11.\n\nKENAPA OPSI LAIN SALAH: Opsi yang membalik Tahoe/Reno, yang bilang Tahoe tidak mengubah ssthresh, atau yang bilang keduanya sama, semuanya keliru.",
+    "hint": "Cek nilai cwnd baru pada Tahoe vs Reno!",
+    "id": "ch3_20",
+    "level": 3,
+    "options": [
+      "Tahoe menurunkan cwnd ke 1 MSS (Slow Start), sedangkan Reno menurunkan cwnd ke ssthresh + 3 (Fast Recovery)",
+      "Tahoe masuk Fast Recovery (cwnd = ssthresh + 3), sedangkan Reno menurunkan cwnd ke 1 MSS (Slow Start)",
+      "Tahoe tidak mengubah ssthresh sama sekali, sedangkan Reno menurunkan ssthresh menjadi setengah cwnd",
+      "Tidak ada perbedaan; Tahoe dan Reno sama-sama menurunkan cwnd ke 1 MSS saat menerima 3 duplicate ACK"
+    ],
+    "prompt": "Apa perbedaan utama antara TCP Tahoe dan TCP Reno ketika terjadi 3 Duplicate ACKs?",
+    "topic": "Tahoe vs Reno",
+    "trap": true,
+    "type": "mcq"
+  },
+  {
+    "answer": 1,
+    "chapter": "ch3",
+    "crit_sec": 20.0,
+    "explanation": "KONSEP: Timeout adalah tanda jaringan sangat bermasalah (tidak ada ACK sama sekali). Reaksinya paling keras, baik di Tahoe maupun Reno.\n\nLANGKAH SAAT TIMEOUT:\n1) ssthresh = cwnd / 2.\n2) cwnd = 1 MSS.\n3) Masuk state Slow Start (naik eksponensial lagi dari 1).\n\nKENAPA OPSI LAIN SALAH:\n- 'ssthresh + 3 (Fast Recovery)': itu respons Reno untuk 3 duplicate ACK, bukan timeout.\n- 'cwnd tetap': TCP pasti mengurangi laju saat terjadi loss.\n- '2 x ssthresh': malah menaikkan laju, kebalikan dari yang seharusnya.\n\nTIPS: Timeout = parah, jadi mulai dari 1. 3 dup ACK = ringan, jadi Reno cukup memotong setengah.",
+    "hint": "Timeout diperlakukan sama pada Tahoe maupun Reno!",
+    "id": "ch3_21",
+    "level": 1,
+    "options": [
+      "cwnd = ssthresh + 3 MSS (Fast Recovery)",
+      "cwnd = 1 MSS (Slow Start)",
+      "cwnd tetap tidak berubah",
+      "cwnd = 2 x ssthresh (Congestion Avoidance)"
+    ],
+    "prompt": "Ketika terjadi TIMEOUT pada TCP Reno, berapa nilai cwnd baru dan ke state mana ia masuk?",
+    "topic": "Tahoe vs Reno",
+    "trap": false,
+    "type": "mcq"
+  },
+  {
+    "answers": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "chapter": "ch3",
+    "crit_sec": 22.0,
+    "explanation": "KONSEP: Socket TCP unik per koneksi, diidentifikasi dengan 4 elemen.\n\nYANG BENAR:\n- Source IP: alamat pengirim.\n- Source Port: port pengirim (biasanya acak, mis. 51234).\n- Destination IP: alamat server.\n- Destination Port: port layanan (mis. 80 untuk HTTP).\n\nYANG SALAH: Sequence Number. Nomor ini untuk mengurutkan byte di DALAM satu koneksi, bukan untuk memilih socket. Nilainya juga berubah di setiap segmen.\n\nTIPS: 4-tuple = 'siapa ke siapa': (IP, port) asal + (IP, port) tujuan.",
+    "hint": "TCP memakai 4-tuple lengkap (source & dest).",
+    "id": "ch3_22",
+    "level": 1,
+    "options": [
+      "Source IP",
+      "Source Port",
+      "Destination IP",
+      "Destination Port",
+      "Sequence Number"
+    ],
+    "prompt": "Pilih SEMUA elemen yang menjadi bagian dari 4-tuple demultiplexing socket TCP!",
+    "topic": "TCP Demultiplexing",
+    "trap": false,
+    "type": "multi"
+  },
+  {
+    "answers": [
+      0,
+      1,
+      2
+    ],
+    "chapter": "ch3",
+    "crit_sec": 24.0,
+    "explanation": "KONSEP: rwnd dan cwnd sama-sama membatasi pengiriman, tapi berbeda tujuan dan tempat.\n- rwnd (receive window): Flow Control. Receiver memberi tahu sisa buffer-nya LEWAT header TCP.\n- cwnd (congestion window): Congestion Control. Sender memperkirakan kapasitas jaringan dan menyimpannya SENDIRI.\n\nCEK SATU PER SATU:\n- 'rwnd dikirim di header TCP': BENAR (field Receive Window).\n- 'cwnd tidak pernah ada di header': BENAR.\n- 'cwnd hanya disimpan lokal di sender': BENAR.\n- 'cwnd dikirim receiver untuk memberi tahu sisa buffer': SALAH. Itu definisi rwnd.\n\nRUMUS: Data yang boleh 'di udara' ≤ min(cwnd, rwnd).",
+    "hint": "Cek Checklist Anti-Jebakan: mana yang ada di header TCP?",
+    "id": "ch3_23",
+    "level": 2,
+    "options": [
+      "rwnd (receive window) dikirim di dalam header TCP",
+      "cwnd (congestion window) TIDAK PERNAH dikirim di dalam header TCP",
+      "cwnd hanya disimpan secara lokal oleh sender",
+      "cwnd dikirim oleh receiver untuk memberi tahu sisa buffer-nya"
+    ],
+    "prompt": "Pilih SEMUA pernyataan yang BENAR mengenai field rwnd dan cwnd pada TCP!",
+    "topic": "Header TCP Anti-Jebakan",
+    "trap": true,
+    "type": "multi"
+  },
+  {
+    "answers": [
+      1,
+      2,
+      3
+    ],
+    "chapter": "ch3",
+    "crit_sec": 24.0,
+    "explanation": "KONSEP: Dari 4 aturan RFC 5681, hanya SATU yang boleh menunda ACK.\n\nCEK SATU PER SATU:\n- 'In-order, tidak ada ACK tertunda': Delayed ACK (tunggu ≤ 500 ms). TIDAK dipilih.\n- 'In-order, sudah ada 1 ACK tertunda': SEGERA kirim 1 ACK kumulatif untuk keduanya.\n- 'Out-of-order (ada gap)': SEGERA kirim duplicate ACK supaya sender cepat tahu ada yang hilang.\n- 'Mengisi ujung bawah gap': SEGERA kirim ACK.\n\nTIPS: Delayed ACK hanya untuk situasi 'aman & tenang'. Begitu ada yang aneh (gap) atau sudah ada yang menunggu, langsung balas.",
+    "hint": "Dari 4 aturan RFC 5681, hanya 1 yang delayed — 3 lainnya segera kirim ACK!",
+    "id": "ch3_24",
+    "level": 2,
+    "options": [
+      "Segmen in-order tiba saat TIDAK ada ACK tertunda",
+      "Segmen in-order tiba saat SUDAH ada 1 segmen menunggu ACK",
+      "Segmen out-of-order tiba (terbentuk gap)",
+      "Segmen tiba dan mengisi ujung bawah gap (lower end)"
+    ],
+    "prompt": "Menurut RFC 5681, pilih SEMUA kejadian yang membuat TCP receiver SEGERA mengirim ACK (tanpa menunggu timer Delayed ACK 500 ms)!",
+    "topic": "RFC 5681 ACK Rules",
+    "trap": true,
+    "type": "multi"
+  },
+  {
+    "answers": [
+      0,
+      1,
+      2
+    ],
+    "chapter": "ch3",
+    "crit_sec": 24.0,
+    "explanation": "KONSEP: Protokol RDT (reliable data transfer) memakai beberapa alat, masing-masing untuk masalah tertentu.\n\nYANG BENAR:\n- Checksum: mendeteksi bit error (data rusak di jalan).\n- Sequence number: mendeteksi paket DUPLIKAT (paket yang terkirim ulang).\n- Countdown timer: mendeteksi paket/ACK yang HILANG (tidak ada balasan dalam waktu tertentu).\n\nYANG SALAH: 'ACK/NAK mempercepat propagation delay'. ACK/NAK berfungsi MEMBERI TAHU apakah paket diterima utuh atau rusak. Propagation delay tergantung jarak & medium; tidak ada protokol yang bisa mempercepatnya.\n\nTIPS: Rusak = checksum. Dobel = seq number. Hilang = timer.",
+    "hint": "Cocokkan dengan tabel Mekanisme RDT di cheatsheet Ch 3.",
+    "id": "ch3_25",
+    "level": 1,
+    "options": [
+      "Checksum -> deteksi bit error",
+      "Sequence Number -> deteksi paket duplikat",
+      "Countdown Timer -> deteksi paket atau ACK yang hilang",
+      "ACK/NAK -> mempercepat propagation delay"
+    ],
+    "prompt": "Pilih SEMUA pasangan mekanisme RDT dan fungsi utamanya yang TEPAT!",
+    "topic": "Mekanisme RDT",
+    "trap": false,
+    "type": "multi"
+  },
+  {
+    "answers": [
+      0,
+      1,
+      2
+    ],
+    "chapter": "ch3",
+    "crit_sec": 24.0,
+    "explanation": "KONSEP: TCP berusaha adil per KONEKSI, bukan per aplikasi atau per user.\n\nCEK SATU PER SATU:\n- 'Adil per koneksi': BENAR.\n- 'Aplikasi dengan m koneksi mendapat porsi m/(k+m) dari R': BENAR. Total ada k+m koneksi yang berbagi R.\n- 'Banyak koneksi paralel = porsi lebih besar': BENAR. Inilah trik download manager & browser.\n- 'TCP otomatis membatasi tiap aplikasi agar sama': SALAH. TCP tidak tahu koneksi mana milik aplikasi mana.\n\nCONTOH: R = 100, k = 9 koneksi lain. Aplikasi A buka 1 koneksi: 10 Mbps. Aplikasi A buka 11 koneksi: 11/20 x 100 = 55 Mbps.",
+    "hint": "Cek Checklist Anti-Jebakan: TCP adil per koneksi atau per aplikasi?",
+    "id": "ch3_26",
+    "level": 2,
+    "options": [
+      "TCP bersifat adil per KONEKSI, bukan per aplikasi",
+      "Satu aplikasi yang membuka m koneksi paralel mengambil porsi m/(k+m) dari bandwidth R",
+      "Membuka banyak koneksi paralel memungkinkan 1 aplikasi mengambil porsi bandwidth jauh lebih besar",
+      "TCP secara otomatis membatasi tiap aplikasi agar selalu mendapat bandwidth sama meski jumlah koneksinya beda"
+    ],
+    "prompt": "Pilih SEMUA pernyataan yang BENAR mengenai TCP Fairness!",
+    "topic": "TCP Fairness",
+    "trap": true,
+    "type": "multi"
+  },
+  {
+    "answers": [
+      0,
+      1,
+      2
+    ],
+    "chapter": "ch3",
+    "crit_sec": 24.0,
+    "explanation": "KONSEP: Bandingkan respons Tahoe dan Reno untuk dua jenis loss: timeout dan 3 duplicate ACK.\n\nCEK SATU PER SATU:\n- 'Setiap loss, keduanya set ssthresh = cwnd/2': BENAR.\n- 'Saat timeout, keduanya set cwnd = 1 MSS': BENAR. Timeout dianggap parah oleh keduanya.\n- 'Saat 3 dup ACK, Reno set cwnd = ssthresh + 3': BENAR (Fast Recovery).\n- 'Saat 3 dup ACK, Tahoe set cwnd = ssthresh + 3': SALAH. Tahoe tidak punya Fast Recovery; cwnd = 1 MSS.\n\nTABEL RINGKAS:\nTimeout: Tahoe 1 | Reno 1\n3 dup ACK: Tahoe 1 | Reno ssthresh + 3",
+    "hint": "Periksa ssthresh dan cwnd pada Timeout vs 3 Dup ACKs.",
+    "id": "ch3_27",
+    "level": 3,
+    "options": [
+      "Setiap kali loss, baik Tahoe maupun Reno mengatur ssthresh baru = cwnd / 2",
+      "Saat Timeout, baik Tahoe maupun Reno menurunkan cwnd = 1 MSS (Slow Start)",
+      "Saat 3 Duplicate ACKs, TCP Reno mengatur cwnd = ssthresh + 3 MSS",
+      "Saat 3 Duplicate ACKs, TCP Tahoe mengatur cwnd = ssthresh + 3 MSS"
+    ],
+    "prompt": "Pilih SEMUA pernyataan yang BENAR mengenai perilaku TCP Tahoe dan TCP Reno saat terjadi packet loss!",
+    "topic": "Tahoe vs Reno",
+    "trap": false,
+    "type": "multi"
+  },
+  {
+    "chapter": "ch3",
+    "crit_sec": 25.0,
+    "explanation": "KONSEP: Internet checksum memakai penjumlahan 1's complement.\n\nURUTAN:\n1) Jumlahkan semua word biner.\n2) Jika ada carry yang keluar dari bit paling kiri (MSB), buang carry itu lalu tambahkan +1 ke bit paling kanan (wraparound).\n3) Balik semua bit (0 jadi 1, 1 jadi 0). Hasilnya adalah checksum.\n\nCEK DI RECEIVER: Jumlahkan semua word + checksum. Kalau hasilnya semua 1 (mis. 1111), tidak ada error yang terdeteksi.\n\nTIPS INGAT: 'Jumlah, Bungkus, Balik'.",
+    "hint": "Jumlahkan -> wraparound carry -> invert.",
+    "id": "ch3_28",
+    "items": [
+      "Jumlahkan semua word biner yang akan dicek",
+      "Jika ada carry keluar dari MSB, lakukan wraparound (+1 ke LSB)",
+      "Invert (1's complement) seluruh bit hasil penjumlahan"
+    ],
+    "level": 1,
+    "prompt": "Urutkan langkah-langkah menghitung Internet Checksum dari awal hingga akhir!",
+    "topic": "Internet Checksum",
+    "trap": false,
+    "type": "order"
+  },
+  {
+    "chapter": "ch3",
+    "crit_sec": 26.0,
+    "explanation": "KONSEP: Reaksi TCP Reno terhadap 3 duplicate ACK disebut fast retransmit + fast recovery.\n\nURUTAN:\n1) ssthresh = cwnd / 2: catat batas baru yang lebih aman.\n2) cwnd = ssthresh + 3 MSS: +3 karena 3 dup ACK membuktikan 3 segmen sudah keluar dari jaringan.\n3) Retransmit segmen yang hilang SEKARANG (tanpa menunggu timeout), lalu masuk Fast Recovery.\n\nCONTOH (cwnd = 20): ssthresh = 10, cwnd = 13, kirim ulang segmen hilang.\n\nSETELAHNYA: Saat ACK baru tiba, cwnd = ssthresh, lalu kembali ke Congestion Avoidance (naik linear).",
+    "hint": "Hitung ssthresh -> atur cwnd baru -> retransmit & masuk Fast Recovery.",
+    "id": "ch3_29",
+    "items": [
+      "Set ssthresh = cwnd / 2",
+      "Set cwnd = ssthresh + 3 MSS",
+      "Retransmit segmen yang hilang & masuk state Fast Recovery"
+    ],
+    "level": 2,
+    "prompt": "Urutkan transisi FSM TCP Reno ketika menerima 3 Duplicate ACKs dari state Congestion Avoidance!",
+    "topic": "FSM TCP Reno",
+    "trap": false,
+    "type": "order"
+  },
+  {
+    "chapter": "ch3",
+    "crit_sec": 25.0,
+    "explanation": "KONSEP: TCP menghitung timeout secara adaptif mengikuti RTT jaringan (RFC 6298).\n\nURUTAN:\n1) Ukur SampleRTT: waktu dari segmen dikirim sampai ACK-nya datang.\n2) EstimatedRTT = (1 - 0,125) x EstimatedRTT_lama + 0,125 x SampleRTT. Ini rata-rata yang halus.\n3) DevRTT = (1 - 0,25) x DevRTT_lama + 0,25 x |SampleRTT - EstimatedRTT_lama|. Ini ukuran seberapa 'goyang' RTT.\n4) TimeoutInterval = EstimatedRTT + 4 x DevRTT.\n\nKENAPA URUTANNYA BEGITU: Langkah 2 & 3 butuh SampleRTT, dan langkah 4 butuh hasil langkah 2 & 3.\n\nKENAPA +4 x DevRTT: Sebagai margin aman. Kalau RTT sering berubah, timeout dibuat lebih panjang agar tidak terjadi premature timeout.",
+    "hint": "Update rata-rata & deviasi dulu sebelum menghitung TimeoutInterval.",
+    "id": "ch3_30",
+    "items": [
+      "Ukur SampleRTT dari segmen yang baru di-ACK",
+      "Hitung EstimatedRTT baru dengan alpha = 0,125",
+      "Hitung DevRTT baru dengan beta = 0,25",
+      "Hitung TimeoutInterval = EstimatedRTT + 4 x DevRTT"
+    ],
+    "level": 2,
+    "prompt": "Urutkan langkah menghitung batas waktu retransmission timer TCP (RFC 6298) ketika SampleRTT baru diperoleh!",
+    "topic": "TCP Timeout Calculation",
+    "trap": false,
+    "type": "order"
+  },
+  {
+    "chapter": "ch3",
+    "crit_sec": 26.0,
+    "explanation": "KONSEP: Premature timeout = timer sender habis padahal paket/ACK sebenarnya tidak hilang, hanya TERLAMBAT.\n\nURUTAN KEJADIAN:\n1) Paket atau ACK tertunda lebih lama dari durasi timer.\n2) Timer habis, sehingga sender mengira paket hilang dan mengirim DUPLIKAT.\n3) Duplikat tiba di receiver. Sequence number-nya sama dengan paket yang sudah diterima, jadi receiver tahu ini duplikat.\n4) Receiver MEMBUANG data duplikat (tidak diberikan dua kali ke aplikasi) tapi TETAP mengirim ACK, supaya sender berhenti mengirim ulang.\n\nKENAPA TETAP KIRIM ACK: Kalau receiver diam, sender akan timeout lagi dan terus mengirim ulang.\n\nPELAJARAN: Inilah alasan sequence number wajib ada di rdt3.0.",
+    "hint": "Timer habis terlalu cepat -> kirim ulang -> receiver menyaring duplikat.",
+    "id": "ch3_31",
+    "items": [
+      "Paket/ACK mengalami delay lebih lama dari durasi countdown timer",
+      "Countdown timer habis (premature timeout) sehingga sender mengirim paket duplikat",
+      "Receiver mendeteksi paket duplikat menggunakan Sequence Number",
+      "Receiver membuang data duplikat dan tetap mengirim ACK untuk paket tersebut"
+    ],
+    "level": 3,
+    "prompt": "Urutkan kejadian saat terjadi PREMATURE TIMEOUT pada protokol RDT (rdt3.0)!",
+    "topic": "Premature Timeout (RDT)",
+    "trap": false,
+    "type": "order"
+  },
+  {
+    "chapter": "ch3",
+    "crit_sec": 28.0,
+    "explanation": "KONSEP: Skenario ini memakai keempat aturan ACK RFC 5681 secara berurutan.\n\nURUTAN:\n1) Segmen 1 tiba (in-order, tidak ada ACK tertunda): Delayed ACK. Tunggu ≤ 500 ms, siapa tahu segmen 2 segera datang.\n2) Segmen 2 tiba (in-order, sudah ada 1 ACK tertunda): SEGERA kirim 1 ACK kumulatif untuk segmen 1 & 2.\n3) Segmen 4 tiba (out-of-order, segmen 3 hilang): SEGERA kirim duplicate ACK yang masih meminta segmen 3.\n4) Segmen 3 tiba (mengisi ujung bawah gap): SEGERA kirim ACK, yang sekaligus mengakui segmen 4 (sudah di buffer).\n\nTIPS: Satu-satunya yang menunggu adalah kondisi pertama. Semua kejadian lain dibalas langsung.",
+    "hint": "Cocokkan masing-masing dengan 4 aturan RFC 5681.",
+    "id": "ch3_32",
+    "items": [
+      "Segmen 1 (in-order, tidak ada ACK tertunda) -> Delayed ACK (tunggu maks 500 ms)",
+      "Segmen 2 (in-order, ada 1 ACK tertunda) -> Segera kirim 1 cumulative ACK untuk 1 & 2",
+      "Segmen 4 (out-of-order, gap di segmen 3) -> Segera kirim duplicate ACK untuk segmen 3",
+      "Segmen 3 (mengisi ujung bawah gap) -> Segera kirim immediate ACK"
+    ],
+    "level": 3,
+    "prompt": "Urutkan kronologi respons receiver TCP (RFC 5681) saat menerima urutan segmen: Segmen 1 -> Segmen 2 -> Segmen 4 -> Segmen 3!",
+    "topic": "RFC 5681 Scenario",
+    "trap": false,
+    "type": "order"
+  }
+]

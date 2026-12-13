@@ -1,0 +1,733 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Arena, type Theme } from "@/lib/arena";
+import { playSfx, setMuted } from "@/lib/audio";
+import {
+  STAGES, buildSession, checkShortAnswer, formatCorrectAnswer, letter, stageQuestionCount,
+  shuffle, typeLabel, type Question,
+} from "@/lib/quiz";
+import { loadSave, withClear, withMistake, withoutMistake, writeSave, type SaveData } from "@/lib/save";
+import storyJson from "@/lib/data/story.json";
+import cheatsheet from "@/lib/data/cheatsheet.json";
+import Diagram from "./Diagram";
+import { BBCode, Explanation } from "./RichText";
+
+type Line = [string, string];
+const story = storyJson as unknown as {
+  speakers: Record<string, { name: string; color: string }>;
+  prologue: Line[];
+  intro: Record<string, Line[]>;
+  victory: Record<string, string>;
+  defeat: Record<string, string>;
+  theme: Record<string, Theme & { region: string }>;
+};
+
+const MAX_HEARTS = 5;
+const HINT_OFF = "Butuh petunjuk? Klik di sini (serangan berikutnya jadi lemah)";
+
+type Screen = "menu" | "card" | "dialog" | "play" | "result";
+type Phase = "gate" | "popup" | "feedback" | "resolved";
+
+interface Run {
+  stageId: string;
+  mistakeMode: boolean;
+  qs: Question[];
+  idx: number;
+  hearts: number;
+  score: number;
+  streak: number;
+  maxStreak: number;
+  correct: number;
+  bossHp: number;
+  bossMax: number;
+  wrong: Question[];
+}
+
+interface Feedback {
+  userAnswer: string;
+}
+
+interface Popup {
+  text: string;
+  x: number;
+  y: number;
+  key: number;
+}
+
+export default function Game() {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const arenaRef = useRef<Arena | null>(null);
+  const [save, setSave] = useState<SaveData | null>(null);
+  const [screen, setScreen] = useState<Screen>("menu");
+  const [run, setRun] = useState<Run | null>(null);
+  const [phase, setPhase] = useState<Phase>("gate");
+  const [lane, setLaneState] = useState(-1);
+  const [hintUsed, setHintUsed] = useState(false);
+  const [showDiagram, setShowDiagram] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [multiSel, setMultiSel] = useState<number[]>([]);
+  const [order, setOrder] = useState<string[]>([]);
+  const [swapFirst, setSwapFirst] = useState(-1);
+  const [shortText, setShortText] = useState("");
+  const [banner, setBanner] = useState<{ text: string; color: string; key: number } | null>(null);
+  const [dmg, setDmg] = useState<Popup | null>(null);
+  const [hurt, setHurt] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [grimoire, setGrimoire] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<{ lines: Line[]; i: number; shown: number; done: () => void } | null>(null);
+  const [cardStage, setCardStage] = useState<string | null>(null);
+  const [bossTrail, setBossTrail] = useState(0);
+
+  const runRef = useRef(run);
+  runRef.current = run;
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  const autoNext = useRef<number | null>(null);
+
+  const q: Question | null = run ? run.qs[run.idx] : null;
+
+  const persist = useCallback((s: SaveData) => {
+    setSave(s);
+    writeSave(s);
+  }, []);
+
+  // --- 3D arena lifecycle ---------------------------------------------------
+  useEffect(() => {
+    const s = loadSave();
+    setSave(s);
+    setMuted(s.muted);
+    const arena = new Arena(hostRef.current!);
+    arena.setTheme("ch1", story.theme.ch1);
+    arenaRef.current = arena;
+    if (!s.seenPrologue) {
+      setDialog({
+        lines: story.prologue, i: 0, shown: 0,
+        done: () => {
+          persist({ ...loadSave(), seenPrologue: true });
+          setScreen("menu");
+        },
+      });
+      setScreen("dialog");
+    }
+    return () => arena.dispose();
+  }, [persist]);
+
+  // Typewriter for dialog lines
+  useEffect(() => {
+    if (!dialog) return;
+    const full = dialog.lines[dialog.i][1].length;
+    if (dialog.shown >= full) return;
+    const id = window.setTimeout(() => setDialog((d) => (d ? { ...d, shown: d.shown + 2 } : d)), 16);
+    return () => window.clearTimeout(id);
+  }, [dialog]);
+
+  // Boss HP trail drains after the main bar
+  useEffect(() => {
+    if (!run) return;
+    const id = window.setTimeout(() => setBossTrail(run.bossHp), 450);
+    return () => window.clearTimeout(id);
+  }, [run?.bossHp, run]);
+
+  const flashBanner = (text: string, color: string) => setBanner({ text, color, key: Date.now() });
+
+  // --- Dialog -----------------------------------------------------------------
+  const advanceDialog = useCallback(() => {
+    setDialog((d) => {
+      if (!d) return d;
+      const full = d.lines[d.i][1].length;
+      if (d.shown < full) return { ...d, shown: full };
+      playSfx("blip");
+      if (d.i + 1 < d.lines.length) return { ...d, i: d.i + 1, shown: 0 };
+      window.setTimeout(d.done, 0);
+      return null;
+    });
+  }, []);
+
+  const skipDialog = () => {
+    const d = dialog;
+    setDialog(null);
+    d?.done();
+  };
+
+  // --- Question flow -----------------------------------------------------------
+  const loadQuestion = useCallback((r: Run) => {
+    const question = r.qs[r.idx];
+    setPhase("gate");
+    setLaneState(-1);
+    setHintUsed(false);
+    setShowDiagram(false);
+    setFeedback(null);
+    setMultiSel([]);
+    setSwapFirst(-1);
+    setShortText("");
+    if (question.type === "order") {
+      let o = shuffle(question.items!);
+      if (o.join() === question.items!.join()) o = [o[1], o[0], ...o.slice(2)];
+      setOrder(o);
+    }
+    setScreen("play");
+    const arena = arenaRef.current!;
+    if (question.type === "mcq") arena.startGate("mcq");
+    else {
+      flashBanner("SEGEL KUNO MENGHADANG", "var(--gold)");
+      arena.startGate("barrier");
+    }
+  }, []);
+
+  const startRun = useCallback((stageId: string, mistakeMode: boolean) => {
+    const s = saveRef.current!;
+    const qs = buildSession(stageId, mistakeMode ? s.mistakes : null);
+    if (qs.length === 0) return;
+    playSfx("select");
+    const bossStage = mistakeMode ? "final" : stageId;
+    arenaRef.current!.setTheme(bossStage, story.theme[bossStage]);
+    const r: Run = {
+      stageId, mistakeMode, qs, idx: 0, hearts: MAX_HEARTS, score: 0, streak: 0, maxStreak: 0,
+      correct: 0, bossHp: qs.length, bossMax: qs.length, wrong: [],
+    };
+    setRun(r);
+    setBossTrail(qs.length);
+    setPaused(false);
+    if (mistakeMode) {
+      loadQuestion(r);
+      return;
+    }
+    setCardStage(stageId);
+    setScreen("card");
+    window.setTimeout(() => {
+      setCardStage(null);
+      setDialog({ lines: story.intro[stageId], i: 0, shown: 0, done: () => loadQuestion(runRef.current!) });
+      setScreen("dialog");
+    }, 2400);
+  }, [loadQuestion]);
+
+  const finishRun = useCallback(() => {
+    const r = runRef.current!;
+    arenaRef.current!.paused = true;
+    const answered = r.idx + 1;
+    const acc = (r.correct / Math.max(1, answered)) * 100;
+    const victory = r.hearts > 0;
+    if (victory) {
+      if (r.bossHp > 0) arenaRef.current!.bossDefeated();
+      playSfx("victory");
+      if (!r.mistakeMode) {
+        const rank = acc >= 90 ? "S" : acc >= 75 ? "A" : "B";
+        persist(withClear(saveRef.current!, r.stageId, rank));
+      }
+    } else playSfx("defeat");
+    setScreen("result");
+  }, [persist]);
+
+  const isOver = (r: Run) => r.hearts <= 0 || r.idx >= r.qs.length - 1;
+
+  const nextQuestion = useCallback(() => {
+    if (autoNext.current) window.clearTimeout(autoNext.current);
+    autoNext.current = null;
+    const r = runRef.current;
+    if (!r) return;
+    playSfx("blip");
+    if (isOver(r)) {
+      finishRun();
+      return;
+    }
+    const nr = { ...r, idx: r.idx + 1 };
+    setRun(nr);
+    loadQuestion(nr);
+  }, [finishRun, loadQuestion]);
+
+  const resolve = useCallback((correct: boolean, userAnswer: string) => {
+    const r = runRef.current!;
+    const question = r.qs[r.idx];
+    const arena = arenaRef.current!;
+    arena.resolveGate(correct);
+    let s = saveRef.current!;
+    if (correct) {
+      const streak = r.streak + 1;
+      const crit = streak >= 3;
+      let pts = crit ? 200 : 100;
+      if (hintUsed) pts = Math.floor(pts / 2);
+      const nr: Run = {
+        ...r, correct: r.correct + 1, streak, maxStreak: Math.max(r.maxStreak, streak),
+        score: r.score + pts, bossHp: Math.max(0, r.bossHp - 1),
+      };
+      const last = isOver(nr) && nr.hearts > 0;
+      if (last) nr.bossHp = 0;
+      setRun(nr);
+      arena.attackBoss(crit);
+      playSfx(crit ? "crit" : "attack");
+      window.setTimeout(() => {
+        const p = arena.bossScreenPos();
+        setDmg({ text: crit ? "KRITIS!" : "KENA!", x: p.x, y: p.y, key: Date.now() });
+        playSfx("impact");
+      }, 330);
+      s = { ...s, totalXp: s.totalXp + 15 };
+      if (r.mistakeMode) s = withoutMistake(s, question.id);
+      persist(s);
+      setPhase("resolved");
+      if (last) {
+        arena.bossDefeated();
+        flashBanner(`${story.speakers[r.mistakeMode ? "final" : r.stageId].name} BERHASIL DIBURU!`, "var(--gold)");
+      } else {
+        flashBanner(`SERANGAN TELAK +${pts}  ·  COMBO x${streak}`, crit ? "var(--gold)" : "var(--green)");
+      }
+      autoNext.current = window.setTimeout(() => nextQuestion(), last ? 3400 : 1300);
+    } else {
+      const nr: Run = { ...r, streak: 0, hearts: Math.max(0, r.hearts - 1), wrong: [...r.wrong, question] };
+      setRun(nr);
+      arena.bossAttack();
+      playSfx("roar");
+      window.setTimeout(() => playSfx("wrong"), 250);
+      setHurt(Date.now());
+      persist(withMistake(s, question.id));
+      setFeedback({ userAnswer });
+      setShowDiagram(true);
+      setPhase("feedback");
+    }
+  }, [hintUsed, nextQuestion, persist]);
+
+  // Arena callbacks always see the latest state through refs
+  useEffect(() => {
+    const arena = arenaRef.current;
+    if (!arena) return;
+    arena.onGateHit = (l) => {
+      const r = runRef.current;
+      if (!r || phaseRef.current !== "gate") return;
+      const question = r.qs[r.idx];
+      if (question.type !== "mcq") return;
+      resolve(l === Number(question.answer), `[${letter(l)}] ${question.options![l]}`);
+    };
+    arena.onBarrier = () => {
+      playSfx("select");
+      setPhase("popup");
+    };
+  }, [resolve]);
+
+  const chooseLane = useCallback((i: number) => {
+    if (phaseRef.current !== "gate" || !runRef.current) return;
+    const arena = arenaRef.current!;
+    if (arena.lane === i) {
+      playSfx("whoosh");
+      arena.dash();
+    } else {
+      playSfx("blip");
+      arena.setLane(i);
+      setLaneState(i);
+    }
+  }, []);
+
+  const submitPopup = () => {
+    if (!q || phase !== "popup") return;
+    if (q.type === "multi") {
+      if (multiSel.length === 0) return playSfx("wrong");
+      const want = [...(q.answers ?? []).map(Number)].sort().join();
+      const got = [...multiSel].sort().join();
+      const picked = [...multiSel].sort().map((i) => `[${letter(i)}] ${q.options![i]}`);
+      resolve(want === got, "\n" + picked.join("\n"));
+    } else if (q.type === "order") {
+      resolve(order.join("\u0000") === q.items!.join("\u0000"), "\n" + order.map((it, i) => `${i + 1}. ${it}`).join("\n"));
+    } else if (q.type === "short") {
+      if (!shortText.trim()) return playSfx("wrong");
+      resolve(checkShortAnswer(q, shortText), shortText.trim());
+    }
+  };
+
+  const toggleMulti = (i: number) => {
+    playSfx("blip");
+    setMultiSel((m) => (m.includes(i) ? m.filter((x) => x !== i) : [...m, i]));
+  };
+
+  const swapOrder = (a: number, b: number) => {
+    if (b < 0 || b >= order.length) return;
+    playSfx("blip");
+    setOrder((o) => {
+      const n = o.slice();
+      [n[a], n[b]] = [n[b], n[a]];
+      return n;
+    });
+    setSwapFirst(-1);
+  };
+
+  const clickOrderItem = (i: number) => {
+    if (swapFirst === -1) {
+      playSfx("blip");
+      setSwapFirst(i);
+    } else if (swapFirst === i) setSwapFirst(-1);
+    else swapOrder(swapFirst, i);
+  };
+
+  const openPause = () => {
+    if (screen !== "play" || paused) return;
+    playSfx("blip");
+    setPaused(true);
+  };
+
+  const quitToMenu = () => {
+    if (autoNext.current) window.clearTimeout(autoNext.current);
+    arenaRef.current!.idle();
+    setPaused(false);
+    setRun(null);
+    setScreen("menu");
+  };
+
+  const toggleMute = () => {
+    const s = { ...saveRef.current!, muted: !saveRef.current!.muted };
+    setMuted(s.muted);
+    persist(s);
+  };
+
+  // Pausing freezes the runner; it resumes only if a gate was still in progress
+  useEffect(() => {
+    const arena = arenaRef.current;
+    if (!arena || screen !== "play") return;
+    if (paused || grimoire) arena.paused = true;
+    else if (phase === "gate") arena.paused = false;
+  }, [paused, grimoire, phase, screen]);
+
+  // --- Keyboard ---------------------------------------------------------------
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement)?.tagName === "INPUT";
+      if (e.key === "Escape") {
+        if (grimoire) setGrimoire(null);
+        else if (paused) setPaused(false);
+        else openPause();
+        return;
+      }
+      if (dialog && (e.key === " " || e.key === "Enter")) {
+        e.preventDefault();
+        advanceDialog();
+        return;
+      }
+      if (screen !== "play" || paused || grimoire || typing) return;
+      if (phase === "feedback" && (e.key === " " || e.key === "Enter")) {
+        e.preventDefault();
+        nextQuestion();
+        return;
+      }
+      if (phase !== "gate" || q?.type !== "mcq") return;
+      const cur = arenaRef.current!.lane;
+      if (["a", "A", "ArrowLeft"].includes(e.key)) chooseLane(cur < 0 ? 1 : Math.max(0, cur - 1));
+      else if (["d", "D", "ArrowRight"].includes(e.key)) chooseLane(cur < 0 ? 2 : Math.min(3, cur + 1));
+      else if (["w", "W", " ", "ArrowUp", "Enter"].includes(e.key) && cur >= 0) {
+        e.preventDefault();
+        chooseLane(cur);
+      } else if (["1", "2", "3", "4"].includes(e.key)) chooseLane(Number(e.key) - 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  // --- Render -----------------------------------------------------------------
+  const theme = run ? story.theme[run.mistakeMode ? "final" : run.stageId] : null;
+  const bossName = run ? story.speakers[run.mistakeMode ? "final" : run.stageId].name : "";
+  const showHud = screen === "play" && !!run;
+  const letterbox = screen === "card" || screen === "dialog";
+
+  return (
+    <div className="game">
+      <div ref={hostRef} className="arena" />
+      <div className={`vignette ${hurt ? "hurt" : ""}`} key={hurt} />
+      <div className={`letterbox top ${letterbox ? "on" : ""}`} />
+      <div className={`letterbox bottom ${letterbox ? "on" : ""}`} />
+
+      {showHud && run && theme && (
+        <div className="hud">
+          <div className="hud-left">
+            <div className="hud-name">ARGA <span>PEMBURU SINYAL</span></div>
+            <div className="hp">
+              {Array.from({ length: MAX_HEARTS }, (_, i) => (
+                <i key={i} className={i < run.hearts ? (run.hearts <= 2 ? "low" : "on") : ""} />
+              ))}
+            </div>
+            {run.streak >= 2 && (
+              <div className="combo" key={run.streak}>x{run.streak} <span>COMBO</span></div>
+            )}
+          </div>
+          <div className="hud-center">
+            <div className="hud-region">{theme.region}</div>
+            <div className="hud-boss">{bossName}</div>
+            <div className="bossbar">
+              <i className="cap" />
+              <div className="track">
+                <div className="trail" style={{ width: `${(bossTrail / run.bossMax) * 100}%` }} />
+                <div className="fill" style={{ width: `${(run.bossHp / run.bossMax) * 100}%` }} />
+              </div>
+              <i className="cap" />
+            </div>
+          </div>
+          <div className="hud-right">
+            <div className="hud-count"><span>SOAL</span> {Math.min(run.idx + 1, run.qs.length)}/{run.qs.length}</div>
+            <div className="hud-score">SKOR {run.score}</div>
+            <button className="linkbtn" onClick={openPause}>ESC · JEDA</button>
+          </div>
+        </div>
+      )}
+
+      {banner && (
+        <div className="banner" key={banner.key} style={{ color: banner.color }} onAnimationEnd={() => setBanner(null)}>
+          {banner.text}
+        </div>
+      )}
+      {dmg && (
+        <div className="dmg" key={dmg.key} style={{ left: dmg.x, top: dmg.y }} onAnimationEnd={() => setDmg(null)}>
+          {dmg.text}
+        </div>
+      )}
+
+      {/* MCQ: question card on top, gate options at the bottom */}
+      {screen === "play" && q?.type === "mcq" && phase === "gate" && (
+        <>
+          <div className="qcard panel">
+            <div className="badges">
+              <span className="badge cyan">PILIHAN GANDA</span>
+              <span className="badge purple">{q.topic}</span>
+              {q.trap && <span className="badge red">Anti-Jebakan</span>}
+              <span className="spacer" />
+              <button className="btn ghost sm" onClick={() => setShowDiagram((v) => !v)}>
+                {showDiagram ? "Tutup Diagram" : "Diagram"}
+              </button>
+            </div>
+            {showDiagram && <Diagram q={q} />}
+            <p className="prompt">{q.prompt}</p>
+            <button className="hint" onClick={() => !hintUsed && setHintUsed(true)}>
+              {hintUsed ? `Hint: ${q.hint}` : HINT_OFF}
+            </button>
+          </div>
+          <div className="lanes panel">
+            <div className="lane-grid">
+              {q.options!.map((opt, i) => (
+                <button key={i} className={`lane ${lane === i ? "selected" : ""}`} onClick={() => chooseLane(i)}>
+                  <b>[{letter(i)}]</b> {opt}
+                </button>
+              ))}
+            </div>
+            <p className="controls">A / D atau Panah: pilih gerbang · W / Space atau klik lagi gerbang yang sama: serbu</p>
+          </div>
+        </>
+      )}
+
+      {/* Sealed barrier popup for multi / order / short, and the wrong-answer feedback */}
+      {screen === "play" && q && (phase === "popup" || phase === "feedback") && (
+        <div className="overlay dim">
+          <div className="popup panel">
+            <div className="popup-head">
+              <h2>{phase === "feedback" ? "KAMU TERLUKA · -1 NYAWA" : "SEGEL KUNO"}</h2>
+              <button className="btn ghost sm" onClick={() => setShowDiagram((v) => !v)}>
+                {showDiagram ? "Tutup Diagram" : "Lihat Diagram"}
+              </button>
+            </div>
+            <div className="badges">
+              <span className="badge cyan">{typeLabel(q.type)}</span>
+              <span className="badge purple">{q.topic.toUpperCase()}</span>
+              {q.trap && <span className="badge red">Anti-Jebakan</span>}
+            </div>
+            {showDiagram && <Diagram q={q} />}
+            <p className="prompt">{q.prompt}</p>
+
+            {phase === "popup" && (
+              <>
+                <button className="hint" onClick={() => !hintUsed && setHintUsed(true)}>
+                  {hintUsed ? `Hint: ${q.hint}` : HINT_OFF}
+                </button>
+                {q.type === "multi" && (
+                  <div className="answers">
+                    <p className="instr">Pilih SEMUA jawaban yang benar:</p>
+                    {q.options!.map((opt, i) => (
+                      <button key={i} className={`opt ${multiSel.includes(i) ? "selected" : ""}`} onClick={() => toggleMulti(i)}>
+                        <span className="check">{multiSel.includes(i) ? "✓" : ""}</span> {opt}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {q.type === "order" && (
+                  <div className="answers">
+                    <p className="instr">Gunakan ▲ / ▼ atau klik 2 item untuk menukar urutan:</p>
+                    {order.map((it, i) => (
+                      <div className="order-row" key={it}>
+                        <button className={`opt ${swapFirst === i ? "selected" : ""}`} onClick={() => clickOrderItem(i)}>
+                          <b>#{i + 1}</b> {it}
+                        </button>
+                        <button className="btn ghost sm" disabled={i === 0} onClick={() => swapOrder(i, i - 1)} aria-label="Naikkan">▲</button>
+                        <button className="btn ghost sm" disabled={i === order.length - 1} onClick={() => swapOrder(i, i + 1)} aria-label="Turunkan">▼</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {q.type === "short" && (
+                  <form className="short" onSubmit={(e) => { e.preventDefault(); submitPopup(); }}>
+                    <input autoFocus value={shortText} onChange={(e) => setShortText(e.target.value)}
+                      placeholder="Ketik jawabanmu lalu tekan Enter..." aria-label="Jawaban" />
+                    {q.unit && <span className="badge gold">{q.unit}</span>}
+                  </form>
+                )}
+                <div className="row-end">
+                  <button className="btn primary" onClick={submitPopup}>Patahkan Segel</button>
+                </div>
+              </>
+            )}
+
+            {phase === "feedback" && feedback && (
+              <div className="feedback">
+                <h3>Jawaban yang Benar &amp; Penjelasan</h3>
+                <p className="your"><b>Jawabanmu:</b> {feedback.userAnswer}</p>
+                <p className="right"><b>Jawaban benar:</b> {q.type === "short" || q.type === "mcq" ? " " : "\n"}{formatCorrectAnswer(q)}</p>
+                <Explanation text={q.explanation} />
+                <div className="row-end">
+                  <button className="btn primary" onClick={nextQuestion}>
+                    {isOver(run!) ? "Lihat Hasil" : "Lanjut Berburu (Space)"}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Region title card */}
+      {screen === "card" && cardStage && (
+        <div className="regioncard">
+          <p>{STAGES.find((s) => s.id === cardStage)?.chapter_label} · BURUAN: {story.speakers[cardStage].name}</p>
+          <h1>{story.theme[cardStage].region}</h1>
+        </div>
+      )}
+
+      {/* Story dialog */}
+      {dialog && (
+        <div className="dialog" onClick={advanceDialog}>
+          <div className="dialog-box panel">
+            {(() => {
+              const [who, txt] = dialog.lines[dialog.i];
+              const sp = story.speakers[who];
+              return (
+                <>
+                  <div className="portrait" style={{ borderColor: sp.color, color: sp.color }}>{sp.name[0]}</div>
+                  <div className="dialog-body">
+                    <div className="speaker" style={{ color: sp.color }}>{sp.name}</div>
+                    <p>{txt.slice(0, dialog.shown)}</p>
+                    <div className="dialog-foot">
+                      <span>Klik / Space untuk lanjut</span>
+                      <button className="btn ghost sm" onClick={(e) => { e.stopPropagation(); skipDialog(); }}>Lewati »</button>
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
+          </div>
+        </div>
+      )}
+
+      {/* Main menu */}
+      {screen === "menu" && save && (
+        <div className="overlay">
+          <div className="menu panel">
+            <h1 className="title">PACKET QUEST</h1>
+            <p className="tag">PEMBURU JALUR LEY</p>
+            <p className="lore">
+              Jalur Ley yang menghubungkan seluruh desa dirusak SANG LAG, dan monster lahir dari jalur yang rusak.
+              Kamu Arga, Pemburu Sinyal. Kuasai hukum jaringan, pilih gerbang yang benar, dan buru monsternya.
+            </p>
+            <p className="stats">TOTAL XP: {save.totalXp} · MONSTER DIBURU: {Object.keys(save.cleared).length} / {STAGES.length}</p>
+            <div className="stages">
+              {STAGES.map((st) => {
+                const rank = save.cleared[st.id];
+                return (
+                  <button key={st.id} className="stage" style={{ borderLeftColor: story.speakers[st.id].color }}
+                    onClick={() => startRun(st.id, false)}>
+                    <span className="st-top">{st.chapter_label} · {story.theme[st.id].region} · {rank ? `RANK ${rank}` : `${stageQuestionCount(st.id)} soal`}</span>
+                    <span className="st-boss">{story.speakers[st.id].name}</span>
+                    <span className="st-sub">{st.subtitle}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="menu-actions">
+              <button className="btn primary" disabled={save.mistakes.length === 0} onClick={() => startRun("final", true)}>
+                Drill Soal Salah ({save.mistakes.length})
+              </button>
+              <button className="btn ghost" onClick={() => setGrimoire(cheatsheet[0].id)}>Baca Grimoire Cheatsheet</button>
+              <button className="btn ghost" onClick={() => {
+                setDialog({ lines: story.prologue, i: 0, shown: 0, done: () => setScreen("menu") });
+                setScreen("dialog");
+              }}>Prolog Cerita</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Result */}
+      {screen === "result" && run && (
+        <div className="overlay dim">
+          <div className="result panel">
+            {(() => {
+              const answered = run.idx + 1;
+              const acc = (run.correct / Math.max(1, answered)) * 100;
+              const win = run.hearts > 0;
+              const bossStage = run.mistakeMode ? "final" : run.stageId;
+              const rank = acc >= 90 ? "S" : acc >= 75 ? "A" : "B";
+              return (
+                <>
+                  <h1 className={win ? "win" : "lose"}>{win ? `PERBURUAN SUKSES · RANK ${rank}` : "PERBURUAN GAGAL"}</h1>
+                  <p className="sub">{win ? story.victory[bossStage] : story.defeat[bossStage]}</p>
+                  <p className="stats">Skor: {run.score} · Max Streak: x{run.maxStreak}<br />Benar: {run.correct} / {answered} ({acc.toFixed(0)}%)</p>
+                  <div className="review">
+                    {run.wrong.length === 0 ? <p>Tanpa satu pun jawaban salah. Sempurna!</p> : (
+                      <>
+                        <p className="review-title">Materi yang perlu diulang:</p>
+                        {run.wrong.map((w) => (
+                          <div key={w.id} className="review-item">
+                            <p>• {w.prompt}</p>
+                            <p className="right">{formatCorrectAnswer(w)}</p>
+                          </div>
+                        ))}
+                      </>
+                    )}
+                  </div>
+                  <div className="menu-actions">
+                    <button className="btn primary" onClick={() => startRun(run.stageId, run.mistakeMode)}>Buru Lagi</button>
+                    <button className="btn ghost" onClick={quitToMenu}>Pilih Chapter</button>
+                  </div>
+                </>
+              );
+            })()}
+          </div>
+        </div>
+      )}
+
+      {/* Pause menu */}
+      {paused && (
+        <div className="overlay dim">
+          <div className="pause panel">
+            <h1 className="title sm">JEDA</h1>
+            <button className="btn primary" onClick={() => setPaused(false)}>Lanjutkan</button>
+            <button className="btn ghost" onClick={() => setGrimoire(cheatsheet[0].id)}>Grimoire (Cheatsheet)</button>
+            <button className="btn ghost" onClick={toggleMute}>Suara: {save?.muted ? "Mati" : "Nyala"}</button>
+            <button className="btn danger" onClick={quitToMenu}>Keluar ke Menu Utama</button>
+          </div>
+        </div>
+      )}
+
+      {/* Grimoire cheatsheet */}
+      {grimoire && (
+        <div className="overlay dim">
+          <div className="grimoire panel">
+            <div className="popup-head">
+              <h2>GRIMOIRE</h2>
+              <button className="btn ghost sm" onClick={() => setGrimoire(null)}>Tutup (Esc)</button>
+            </div>
+            <div className="tabs">
+              {cheatsheet.map((c) => (
+                <button key={c.id} className={`tab ${grimoire === c.id ? "on" : ""}`} onClick={() => setGrimoire(c.id)}>{c.label}</button>
+              ))}
+            </div>
+            <div className="grimoire-body">
+              <BBCode src={cheatsheet.find((c) => c.id === grimoire)!.bbcode} />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

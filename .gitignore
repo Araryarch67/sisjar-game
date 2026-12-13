@@ -1,4 +1,8 @@
 .godot/
 build/
-*.tmp
-_*_tmp.gd
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.claude/

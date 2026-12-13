@@ -1,0 +1,182 @@
+{
+  "defeat": {
+    "ch1": "GOLEM PENYUMBAT masih berdiri... Tetua ARPA: \"Mundur dulu, Arga. Baca Grimoire, latih soal yang salah lewat Drill, lalu buru lagi!\"",
+    "ch2": "ARWAH PENYESAT masih berdiri... Tetua ARPA: \"Mundur dulu, Arga. Baca Grimoire, latih soal yang salah lewat Drill, lalu buru lagi!\"",
+    "ch3": "NAGA KEMACETAN masih berdiri... Tetua ARPA: \"Mundur dulu, Arga. Baca Grimoire, latih soal yang salah lewat Drill, lalu buru lagi!\"",
+    "final": "SANG LAG masih berdiri... Tetua ARPA: \"Mundur dulu, Arga. Baca Grimoire, latih soal yang salah lewat Drill, lalu buru lagi!\""
+  },
+  "intro": {
+    "ch1": [
+      [
+        "arpa",
+        "Wilayah pertama: HUTAN KABUT, persimpangan jalur ley tertua. Di sini paket mana singgah dari batu penerus ke batu penerus."
+      ],
+      [
+        "arpa",
+        "Ingat hukum pertama: batu penerus menyimpan paket UTUH dulu, baru meneruskannya. Itu store-and-forward. Hitung waktunya dengan teliti."
+      ],
+      [
+        "ch1",
+        "GRRR... SEMUA PAKET HARUS LEWAT CELAH SEMPITKU. SECEPAT APA PUN JALUR KALIAN, AKULAH BATASNYA!"
+      ],
+      [
+        "bit",
+        "Golem Penyumbat. Throughput ditentukan jalur paling sempit, dan jalur itu kamu. Berarti kamu yang harus kujatuhkan."
+      ]
+    ],
+    "ch2": [
+      [
+        "arpa",
+        "Hutan Kabut kembali tenang. Sekarang LEMBAH GEMA, tempat para pengelana menanyakan nama tujuan dan dijawab dengan alamat."
+      ],
+      [
+        "arpa",
+        "Di lembah ini nama harus diterjemahkan menjadi alamat sebelum pesan dikirim. Ingatan para penjaga (cache) bisa menghemat banyak perjalanan."
+      ],
+      [
+        "ch2",
+        "Hihihi... tanyakan arah padaku. Akan kujawab dengan alamat palsu, dan pesanmu tak akan pernah tiba..."
+      ],
+      [
+        "bit",
+        "Arwah Penyesat. Aku tahu urutan pertanyaan resolver. Bisikanmu tidak akan menipuku."
+      ]
+    ],
+    "ch3": [
+      [
+        "arpa",
+        "PADANG BARA. Di sini para kurir jalur berjanji mengantar setiap pesan utuh dan berurutan, apa pun yang terjadi."
+      ],
+      [
+        "arpa",
+        "Tanda terima, batas waktu, jendela kiriman, pengendalian kemacetan. Satu salah langkah, seluruh jalur bisa tersumbat."
+      ],
+      [
+        "ch3",
+        "AKAN KUSEMBURKAN PAKET SAMPAI SEMUA PENAMPUNG MELUAP! JENDELAMU AKAN KUBAKAR SAMPAI TINGGAL SATU!"
+      ],
+      [
+        "bit",
+        "Naga Kemacetan. Tiga tanda terima ganda pun aku tahu cara memulihkannya. Ayo!"
+      ]
+    ],
+    "final": [
+      [
+        "arpa",
+        "Ini NGARAI SENJA, jantung semua jalur ley. Sang Lag bersarang di sini."
+      ],
+      [
+        "final",
+        "Pemburu kecil... kau kira beberapa hukum jalur cukup untuk melawanku? Aku hidup di SETIAP lapisan."
+      ],
+      [
+        "bit",
+        "Aku tidak sekadar menghafal hukumnya. Aku memahaminya. Semua lapisan akan kupakai melawanmu."
+      ],
+      [
+        "arpa",
+        "Semua soal dari tiga wilayah akan muncul. Tenang, baca jebakannya, dan buru dia!"
+      ]
+    ]
+  },
+  "prologue": [
+    [
+      "arpa",
+      "Dahulu, seluruh desa di Benua Nusantara Lama saling bicara lewat Jalur Ley: urat cahaya di bawah tanah yang membawa pesan dalam butiran kecil bernama paket mana."
+    ],
+    [
+      "arpa",
+      "Setiap paket punya aturan. Ukurannya dihitung dalam bit, lajunya dibatasi jalur, dan ia harus singgah di batu penerus sebelum melanjutkan perjalanan."
+    ],
+    [
+      "arpa",
+      "Tapi sesuatu bernama SANG LAG merusak jalur-jalur itu. Dari jalur yang rusak lahirlah monster. Pesan hilang, desa-desa terputus."
+    ],
+    [
+      "bit",
+      "Lalu kenapa Tetua memanggilku? Aku hanya pemburu biasa."
+    ],
+    [
+      "arpa",
+      "Karena monster jalur tidak bisa dilukai pedang saja, Arga. Mereka hanya runtuh oleh pemburu yang MEMAHAMI hukum jalur."
+    ],
+    [
+      "arpa",
+      "Di tiap gerbang batu, pilih jawaban yang benar dan seranglah. Salah memilih, dan monster itu akan melukaimu."
+    ],
+    [
+      "bit",
+      "Kalau begitu ajari aku hukumnya sambil berburu. Aku berangkat sekarang."
+    ]
+  ],
+  "speakers": {
+    "arpa": {
+      "color": "#c9b27c",
+      "name": "TETUA ARPA"
+    },
+    "bit": {
+      "color": "#8fd3c7",
+      "name": "ARGA"
+    },
+    "ch1": {
+      "color": "#d9a441",
+      "name": "GOLEM PENYUMBAT"
+    },
+    "ch2": {
+      "color": "#b48ad9",
+      "name": "ARWAH PENYESAT"
+    },
+    "ch3": {
+      "color": "#e0703a",
+      "name": "NAGA KEMACETAN"
+    },
+    "final": {
+      "color": "#d94a4a",
+      "name": "SANG LAG"
+    }
+  },
+  "theme": {
+    "ch1": {
+      "accent": "#7fd1c0",
+      "fog": "#8a9690",
+      "fog_density": 0.035,
+      "region": "HUTAN KABUT",
+      "sky": "#6f8a86",
+      "sun": "#e8efe6",
+      "sun_energy": 1.0
+    },
+    "ch2": {
+      "accent": "#b48ad9",
+      "fog": "#b7b9bf",
+      "fog_density": 0.03,
+      "region": "LEMBAH GEMA",
+      "sky": "#7d8a9c",
+      "sun": "#ffe6c7",
+      "sun_energy": 1.2
+    },
+    "ch3": {
+      "accent": "#f0a040",
+      "fog": "#a57856",
+      "fog_density": 0.025,
+      "region": "PADANG BARA",
+      "sky": "#8a6a52",
+      "sun": "#ffb37a",
+      "sun_energy": 1.6
+    },
+    "final": {
+      "accent": "#e05050",
+      "fog": "#6b3a3a",
+      "fog_density": 0.03,
+      "region": "NGARAI SENJA",
+      "sky": "#3a2440",
+      "sun": "#ff8a5c",
+      "sun_energy": 1.3
+    }
+  },
+  "victory": {
+    "ch1": "Golem Penyumbat runtuh! Paket mana kembali mengalir di Hutan Kabut. Tetua ARPA: \"Kau sudah paham delay dan throughput. Lembah Gema menunggu.\"",
+    "ch2": "Arwah Penyesat lenyap! Para pengelana kembali menemukan alamat yang benar. Tetua ARPA: \"Bagus. Padang Bara berikutnya.\"",
+    "ch3": "Naga Kemacetan tumbang! Jalur kembali adil berbagi aliran. Tetua ARPA: \"Tinggal satu: Sang Lag di Ngarai Senja.\"",
+    "final": "SANG LAG musnah! Jalur Ley menyala dari ujung barat sampai timur. Arga kini bergelar PEMBURU AGUNG JALUR LEY."
+  }
+}

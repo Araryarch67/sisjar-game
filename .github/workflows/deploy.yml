@@ -14,44 +14,23 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
-env:
-  GODOT_VERSION: "4.8"
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install Godot and web export templates
-        run: |
-          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
-          wget -q "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          wget -q "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
-          unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
-          tpl="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
-          mkdir -p "$tpl"
-          unzip -q "Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -d /tmp/tpl
-          mv /tmp/tpl/templates/* "$tpl/"
-          rm -f *.zip *.tpz
-
-      # The editor MCP plugin tries to reach a local server and can stall a headless import
-      - name: Disable editor plugins for CI
-        run: sed -i '/^\[editor_plugins\]/,/^$/d' project.godot
-
-      - name: Import assets
-        run: timeout 900 godot --headless --editor --quit || true
-
-      - name: Export Web build
-        run: |
-          mkdir -p build/web
-          godot --headless --export-release "Web" build/web/index.html
-          ls -la build/web
-
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /sisjar-game
+      - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: build/web
+          path: out
 
   deploy:
     needs: build
