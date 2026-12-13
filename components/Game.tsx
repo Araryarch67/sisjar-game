@@ -34,7 +34,7 @@ function speedBonus(secs: number): number {
 }
 const HINT_OFF = "Butuh petunjuk? Klik di sini (serangan berikutnya jadi lemah)";
 
-type Screen = "menu" | "card" | "dialog" | "lesson" | "play" | "result";
+type Screen = "menu" | "card" | "dialog" | "lesson" | "play" | "recap" | "result";
 type Phase = "gate" | "popup" | "feedback" | "resolved";
 
 interface Run {
@@ -50,6 +50,7 @@ interface Run {
   bossHp: number;
   bossMax: number;
   wrong: Question[];
+  answers: Record<string, string>; // what the player answered on each wrong question
   potions: number;
   fastest: number;
   newBest: boolean;
@@ -100,6 +101,7 @@ export default function Game() {
   const qStart = useRef(0);
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [lessonIdx, setLessonIdx] = useState(0);
+  const [recapOpen, setRecapOpen] = useState<string | null>(null);
   const [removed, setRemoved] = useState<number[]>([]);
 
   const q: Question | null = run ? run.qs[run.idx] : null;
@@ -203,7 +205,7 @@ export default function Game() {
     arenaRef.current!.setTheme(bossStage, story.theme[bossStage]);
     const r: Run = {
       stageId, mistakeMode, qs, idx: 0, hearts: MAX_HEARTS, score: 0, streak: 0, maxStreak: 0,
-      correct: 0, bossHp: qs.length, bossMax: qs.length, wrong: [], potions: START_POTIONS, fastest: 0, newBest: false,
+      correct: 0, bossHp: qs.length, bossMax: qs.length, wrong: [], answers: {}, potions: START_POTIONS, fastest: 0, newBest: false,
     };
     setRun(r);
     setBossTrail(qs.length);
@@ -251,8 +253,13 @@ export default function Game() {
         const rank = acc >= 90 ? "S" : acc >= 75 ? "A" : "B";
         persist(withClear(saveRef.current!, r.stageId, rank));
       }
-    } else playSfx("defeat");
-    setScreen("result");
+      setScreen("result");
+    } else {
+      playSfx("defeat");
+      // Losing shows a study recap of every mistake before the final score.
+      setRecapOpen(null);
+      setScreen("recap");
+    }
   }, [persist]);
 
   const isOver = (r: Run) => r.hearts <= 0 || r.idx >= r.qs.length - 1;
@@ -322,7 +329,9 @@ export default function Game() {
       }
       autoNext.current = window.setTimeout(() => nextQuestion(), last ? 3400 : 1300);
     } else {
-      const nr: Run = { ...r, streak: 0, hearts: Math.max(0, r.hearts - 1), wrong: [...r.wrong, question] };
+      const nr: Run = { ...r, streak: 0, hearts: Math.max(0, r.hearts - 1), wrong: [...r.wrong, question],
+        answers: { ...r.answers, [question.id]: userAnswer },
+      };
       setRun(nr);
       setMusicTension(nr.hearts <= 2);
       arena.bossAttack();
@@ -696,7 +705,7 @@ export default function Game() {
                 <Explanation text={q.explanation} />
                 <div className="row-end">
                   <button className="btn primary" onClick={nextQuestion}>
-                    {isOver(run!) ? "Lihat Hasil" : "Lanjut Berburu (Space)"}
+                    {run!.hearts <= 0 ? "Lihat Rangkuman" : isOver(run!) ? "Lihat Hasil" : "Lanjut Berburu (Space)"}
                   </button>
                 </div>
               </div>
@@ -808,6 +817,51 @@ export default function Game() {
                 setDialog({ lines: story.prologue, i: 0, shown: 0, done: () => setScreen("menu") });
                 setScreen("dialog");
               }}>Prolog Cerita</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Defeat recap: review every mistake before the score screen */}
+      {screen === "recap" && run && (
+        <div className="overlay dim">
+          <div className="recap panel">
+            <h1 className="lose">NYAWA HABIS · RANGKUMAN DULU</h1>
+            <p className="sub">
+              Monster belum tumbang, tapi tiap luka adalah pelajaran. Baca lagi {run.wrong.length} soal yang salah
+              sebelum berburu ulang.
+            </p>
+            <div className="recap-stats">
+              <span><b>{run.correct}</b> benar</span>
+              <span><b>{run.wrong.length}</b> salah</span>
+              <span><b>{run.qs.length - run.idx - 1}</b> belum dijawab</span>
+              <span><b>{run.score}</b> skor</span>
+            </div>
+            <p className="review-title">Topik yang perlu diulang:</p>
+            <div className="badges">
+              {[...new Set(run.wrong.map((w) => w.topic))].map((t) => <span key={t} className="badge purple">{t}</span>)}
+            </div>
+            <div className="recap-list">
+              {run.wrong.map((w, i) => (
+                <article key={w.id} className="recap-item">
+                  <p className="recap-q"><b>{i + 1}.</b> {w.prompt}</p>
+                  <p className="your"><b>Jawabanmu:</b> {run.answers[w.id]}</p>
+                  <p className="right"><b>Jawaban benar:</b> {w.type === "short" || w.type === "mcq" ? " " : "\n"}{formatCorrectAnswer(w)}</p>
+                  <button className="btn ghost sm" onClick={() => setRecapOpen(recapOpen === w.id ? null : w.id)}>
+                    {recapOpen === w.id ? "Tutup penjelasan" : "Lihat penjelasan & diagram"}
+                  </button>
+                  {recapOpen === w.id && (
+                    <>
+                      <Diagram q={w} />
+                      <Explanation text={w.explanation} />
+                    </>
+                  )}
+                </article>
+              ))}
+            </div>
+            <div className="menu-actions">
+              <button className="btn primary" onClick={() => setScreen("result")}>Lihat Hasil</button>
+              <button className="btn ghost" onClick={() => startRun(run.stageId, run.mistakeMode)}>Langsung Buru Lagi</button>
             </div>
           </div>
         </div>
