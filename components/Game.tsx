@@ -12,7 +12,8 @@ import storyJson from "@/lib/data/story.json";
 import cheatsheet from "@/lib/data/cheatsheet.json";
 import Diagram from "./Diagram";
 import { buildLessons, type Lesson } from "@/lib/lesson";
-import { BBCode, Explanation } from "./RichText";
+import { BBCode, Explanation, Glossary } from "./RichText";
+import { GLOSSARY } from "@/lib/glossary";
 
 type Line = [string, string];
 const story = storyJson as unknown as {
@@ -40,6 +41,7 @@ type Phase = "gate" | "popup" | "feedback" | "resolved";
 interface Run {
   stageId: string;
   mistakeMode: boolean;
+  practice: boolean; // study mode: no hearts lost, answers can be revealed, nothing recorded as a clear
   qs: Question[];
   idx: number;
   hearts: number;
@@ -58,6 +60,7 @@ interface Run {
 
 interface Feedback {
   userAnswer: string;
+  correct?: boolean; // study mode also explains answers the player got right
 }
 
 interface Popup {
@@ -90,6 +93,8 @@ export default function Game() {
   const [dialog, setDialog] = useState<{ lines: Line[]; i: number; shown: number; done: () => void } | null>(null);
   const [cardStage, setCardStage] = useState<string | null>(null);
   const [bossTrail, setBossTrail] = useState(0);
+  const [practiceOn, setPracticeOn] = useState(false);
+  const [showKamus, setShowKamus] = useState(false);
 
   const runRef = useRef(run);
   runRef.current = run;
@@ -195,6 +200,7 @@ export default function Game() {
     setLaneState(-1);
     setHintUsed(false);
     setShowDiagram(false);
+    setShowKamus(false);
     setFeedback(null);
     setMultiSel([]);
     setSwapFirst(-1);
@@ -213,7 +219,7 @@ export default function Game() {
     }
   }, []);
 
-  const startRun = useCallback((stageId: string, mistakeMode: boolean) => {
+  const startRun = useCallback((stageId: string, mistakeMode: boolean, practice = false) => {
     const s = saveRef.current!;
     const qs = buildSession(stageId, mistakeMode ? s.mistakes : null);
     if (qs.length === 0) return;
@@ -221,14 +227,14 @@ export default function Game() {
     const bossStage = mistakeMode ? "final" : stageId;
     arenaRef.current!.setTheme(bossStage, story.theme[bossStage]);
     const r: Run = {
-      stageId, mistakeMode, qs, idx: 0, hearts: MAX_HEARTS, score: 0, streak: 0, maxStreak: 0,
+      stageId, mistakeMode, practice, qs, idx: 0, hearts: MAX_HEARTS, score: 0, streak: 0, maxStreak: 0,
       correct: 0, bossHp: qs.length, bossMax: qs.length, wrong: [], answers: {}, potions: START_POTIONS, fastest: 0, newBest: false,
     };
     setRun(r);
     setBossTrail(qs.length);
     setMusicTension(false);
     setPaused(false);
-    if (mistakeMode) {
+    if (mistakeMode || practice) {
       loadQuestion(r);
       return;
     }
@@ -258,7 +264,7 @@ export default function Game() {
     const acc = (r.correct / Math.max(1, answered)) * 100;
     const victory = r.hearts > 0;
     stopMusic();
-    if (!r.mistakeMode && r.score > (saveRef.current!.best[r.stageId] ?? 0)) {
+    if (!r.mistakeMode && !r.practice && r.score > (saveRef.current!.best[r.stageId] ?? 0)) {
       persist(withBest(saveRef.current!, r.stageId, r.score));
       setRun({ ...r, newBest: true });
       window.setTimeout(() => playSfx("record"), 900);
@@ -266,7 +272,7 @@ export default function Game() {
     if (victory) {
       if (r.bossHp > 0) arenaRef.current!.bossDefeated();
       playSfx("victory");
-      if (!r.mistakeMode) {
+      if (!r.mistakeMode && !r.practice) {
         const rank = acc >= 90 ? "S" : acc >= 75 ? "A" : "B";
         persist(withClear(saveRef.current!, r.stageId, rank));
       }
@@ -296,7 +302,7 @@ export default function Game() {
     loadQuestion(nr);
   }, [finishRun, loadQuestion]);
 
-  const resolve = useCallback((correct: boolean, userAnswer: string) => {
+  const resolve = useCallback((correct: boolean, userAnswer: string, revealed = false) => {
     const r = runRef.current!;
     const question = r.qs[r.idx];
     const arena = arenaRef.current!;
@@ -344,17 +350,24 @@ export default function Game() {
           heal ? "var(--cyan)" : crit ? "var(--gold)" : "var(--green)",
         );
       }
-      autoNext.current = window.setTimeout(() => nextQuestion(), last ? 3400 : 1300);
+      autoNext.current = window.setTimeout(() => {
+        if (!r.practice) return nextQuestion();
+        setFeedback({ userAnswer, correct: true });
+        setShowDiagram(true);
+        setPhase("feedback");
+      }, last ? 2000 : 1000);
     } else {
-      const nr: Run = { ...r, streak: 0, hearts: Math.max(0, r.hearts - 1), wrong: [...r.wrong, question],
+      const nr: Run = { ...r, streak: 0, hearts: r.practice ? r.hearts : Math.max(0, r.hearts - 1), wrong: [...r.wrong, question],
         answers: { ...r.answers, [question.id]: userAnswer },
       };
       setRun(nr);
       setMusicTension(nr.hearts <= 2);
-      arena.bossAttack();
-      playSfx("roar");
-      window.setTimeout(() => playSfx("wrong"), 250);
-      setHurt(Date.now());
+      if (!revealed) {
+        arena.bossAttack();
+        playSfx("roar");
+        window.setTimeout(() => playSfx("wrong"), 250);
+        setHurt(Date.now());
+      }
       persist(withMistake(s, question.id));
       setFeedback({ userAnswer });
       setShowDiagram(true);
@@ -424,6 +437,13 @@ export default function Game() {
       drop.forEach((i) => arenaRef.current!.hideGate(i));
       if (drop.includes(lane)) setLaneState(-1);
     } else setMultiSel((m) => m.filter((i) => !drop.includes(i)));
+  };
+
+  // Study mode only: show the answer and explanation without answering.
+  const reveal = () => {
+    if (!q || !run?.practice || (phase !== "gate" && phase !== "popup")) return;
+    playSfx("select");
+    resolve(false, "(tidak dijawab, lihat jawaban)", true);
   };
 
   const submitPopup = () => {
@@ -568,11 +588,11 @@ export default function Game() {
         <div className="hud">
           <div className="hud-left">
             <div className="hud-name">{playerName.toUpperCase()} <span>PEMBURU SINYAL</span></div>
-            <div className="hp">
+            {run.practice ? <div className="hud-practice">MODE BELAJAR · TANPA NYAWA</div> : <div className="hp">
               {Array.from({ length: MAX_HEARTS }, (_, i) => (
                 <i key={i} className={i < run.hearts ? (run.hearts <= 2 ? "low" : "on") : ""} />
               ))}
-            </div>
+            </div>}
             <div className="potions" title="Ramuan Penyingkap (Q): hapus 2 pilihan salah">
               {Array.from({ length: run.potions }, (_, i) => <i key={i} />)}
               <span>RAMUAN</span>
@@ -632,7 +652,10 @@ export default function Game() {
                 {hintUsed ? `Hint: ${q.hint}` : HINT_OFF}
               </button>
               <PotionButton count={run!.potions} used={removed.length > 0} onUse={drinkPotion} />
+              {run!.practice && <KamusButton on={showKamus} toggle={() => setShowKamus((v) => !v)} />}
+              {run!.practice && <button className="btn ghost sm" onClick={reveal}>Lihat Jawaban</button>}
             </div>
+            {showKamus && <Glossary text={questionText(q)} />}
             <SpeedBar key={run!.idx} off={hintUsed} />
           </div>
           <div className="lanes panel">
@@ -654,7 +677,7 @@ export default function Game() {
         <div className="overlay dim">
           <div className="popup panel">
             <div className="popup-head">
-              <h2>{phase === "feedback" ? "KAMU TERLUKA · -1 NYAWA" : "SEGEL KUNO"}</h2>
+              <h2>{phase !== "feedback" ? "SEGEL KUNO" : run!.practice ? (feedback?.correct ? "BENAR! · PEMBAHASAN" : "JAWABAN & PENJELASAN") : "KAMU TERLUKA · -1 NYAWA"}</h2>
               <button className="btn ghost sm" onClick={() => setShowDiagram((v) => !v)}>
                 {showDiagram ? "Tutup Diagram" : "Lihat Diagram"}
               </button>
@@ -674,7 +697,10 @@ export default function Game() {
                     {hintUsed ? `Hint: ${q.hint}` : HINT_OFF}
                   </button>
                   {q.type === "multi" && <PotionButton count={run!.potions} used={removed.length > 0} onUse={drinkPotion} />}
+                  {run!.practice && <KamusButton on={showKamus} toggle={() => setShowKamus((v) => !v)} />}
+                  {run!.practice && <button className="btn ghost sm" onClick={reveal}>Lihat Jawaban</button>}
                 </div>
+                {showKamus && <Glossary text={questionText(q)} />}
                 <SpeedBar key={`${run!.idx}-popup`} off={hintUsed} />
                 {q.type === "multi" && (
                   <div className="answers">
@@ -715,11 +741,12 @@ export default function Game() {
             )}
 
             {phase === "feedback" && feedback && (
-              <div className="feedback">
+              <div className={`feedback ${feedback.correct ? "ok" : ""}`}>
                 <h3>Jawaban yang Benar &amp; Penjelasan</h3>
                 <p className="your"><b>Jawabanmu:</b> {feedback.userAnswer}</p>
                 <p className="right"><b>Jawaban benar:</b> {q.type === "short" || q.type === "mcq" ? " " : "\n"}{formatCorrectAnswer(q)}</p>
-                <Explanation text={q.explanation} />
+                <Glossary text={questionText(q, true)} />
+                <Explanation text={q.explanation} calc={calcOf(q)} />
                 <div className="row-end">
                   <button className="btn primary" onClick={nextQuestion}>
                     {run!.hearts <= 0 ? "Lihat Rangkuman" : isOver(run!) ? "Lihat Hasil" : "Lanjut Berburu (Space)"}
@@ -748,6 +775,8 @@ export default function Game() {
             <p className="lesson-count">MATERI {lessonIdx + 1} / {lessons.length}</p>
             <h3 className="lesson-topic">{lessons[lessonIdx].topic}</h3>
             <Diagram q={lessons[lessonIdx].q} />
+            <Glossary title="KAMUS ISTILAH MATERI INI"
+              text={[lessons[lessonIdx].topic, ...lessons[lessonIdx].sections.flatMap((s) => s.lines)].join("\n")} />
             <div className="explanation">
               {lessons[lessonIdx].sections.map((s, i) => (
                 <section key={i}>
@@ -835,12 +864,16 @@ export default function Game() {
               <button className="linkbtn" onClick={() => { setNameDraft(playerName); setScreen("name"); }}>Ganti nama</button>
             </p>
             <p className="stats">TOTAL XP: {save.totalXp} · MONSTER DIBURU: {Object.keys(save.cleared).length} / {STAGES.length}</p>
+            <button className={`btn ${practiceOn ? "primary" : "ghost"} practice-toggle`} aria-pressed={practiceOn}
+              onClick={() => { playSfx("blip"); setPracticeOn((v) => !v); }}>
+              Mode Belajar: {practiceOn ? "NYALA · tanpa nyawa, bisa lihat jawaban" : "Mati"}
+            </button>
             <div className="stages">
               {STAGES.map((st) => {
                 const rank = save.cleared[st.id];
                 return (
                   <button key={st.id} className="stage" style={{ borderLeftColor: story.speakers[st.id].color }}
-                    onClick={() => startRun(st.id, false)}>
+                    onClick={() => startRun(st.id, false, practiceOn)}>
                     <span className="st-top">{st.chapter_label} · {story.theme[st.id].region} · {rank ? `RANK ${rank}` : `${stageQuestionCount(st.id)} soal`}</span>
                     <span className="st-boss">{story.speakers[st.id].name}</span>
                     <span className="st-sub">{st.subtitle}</span>
@@ -850,7 +883,7 @@ export default function Game() {
               })}
             </div>
             <div className="menu-actions">
-              <button className="btn primary" disabled={save.mistakes.length === 0} onClick={() => startRun("final", true)}>
+              <button className="btn primary" disabled={save.mistakes.length === 0} onClick={() => startRun("final", true, practiceOn)}>
                 Drill Soal Salah ({save.mistakes.length})
               </button>
               <button className="btn ghost" onClick={() => setGrimoire(cheatsheet[0].id)}>Baca Grimoire Cheatsheet</button>
@@ -894,7 +927,8 @@ export default function Game() {
                   {recapOpen === w.id && (
                     <>
                       <Diagram q={w} />
-                      <Explanation text={w.explanation} />
+                      <Glossary text={questionText(w, true)} />
+                      <Explanation text={w.explanation} calc={calcOf(w)} />
                     </>
                   )}
                 </article>
@@ -920,7 +954,7 @@ export default function Game() {
               const rank = acc >= 90 ? "S" : acc >= 75 ? "A" : "B";
               return (
                 <>
-                  <h1 className={win ? "win" : "lose"}>{win ? `PERBURUAN SUKSES · RANK ${rank}` : "PERBURUAN GAGAL"}</h1>
+                  <h1 className={win ? "win" : "lose"}>{run.practice ? "LATIHAN SELESAI" : win ? `PERBURUAN SUKSES · RANK ${rank}` : "PERBURUAN GAGAL"}</h1>
                   <p className="sub">{withName(win ? story.victory[bossStage] : story.defeat[bossStage], playerName)}</p>
                   {run.newBest && <p className="newbest">★ REKOR BARU! ★</p>}
                   <p className="stats">Skor: {run.score} · Max Streak: x{run.maxStreak} · Jawaban Kilat: {run.fastest}<br />Benar: {run.correct} / {answered} ({acc.toFixed(0)}%)</p>
@@ -938,7 +972,7 @@ export default function Game() {
                     )}
                   </div>
                   <div className="menu-actions">
-                    <button className="btn primary" onClick={() => startRun(run.stageId, run.mistakeMode)}>Buru Lagi</button>
+                    <button className="btn primary" onClick={() => startRun(run.stageId, run.mistakeMode, run.practice)}>{run.practice ? "Latihan Lagi" : "Buru Lagi"}</button>
                     <button className="btn ghost" onClick={quitToMenu}>Pilih Chapter</button>
                   </div>
                 </>
@@ -973,9 +1007,12 @@ export default function Game() {
               {cheatsheet.map((c) => (
                 <button key={c.id} className={`tab ${grimoire === c.id ? "on" : ""}`} onClick={() => setGrimoire(c.id)}>{c.label}</button>
               ))}
+              <button className={`tab ${grimoire === "kamus" ? "on" : ""}`} onClick={() => setGrimoire("kamus")}>Kamus Istilah</button>
             </div>
             <div className="grimoire-body">
-              <BBCode src={cheatsheet.find((c) => c.id === grimoire)!.bbcode} />
+              {grimoire === "kamus"
+                ? <Glossary terms={GLOSSARY} title={`SEMUA ISTILAH (${GLOSSARY.length})`} />
+                : <BBCode src={cheatsheet.find((c) => c.id === grimoire)!.bbcode} />}
             </div>
           </div>
         </div>
@@ -983,6 +1020,17 @@ export default function Game() {
     </div>
   );
 }
+
+// Text whose terms the dictionary explains; the explanation is left out while the question is still open.
+const questionText = (q: Question, withExplanation = false) =>
+  [q.topic, q.prompt, ...(q.options ?? []), ...(q.items ?? []), withExplanation ? q.explanation : ""].join("\n");
+
+function KamusButton({ on, toggle }: { on: boolean; toggle: () => void }) {
+  return <button className="btn ghost sm" aria-expanded={on} onClick={toggle}>{on ? "Tutup Kamus" : "Kamus Istilah"}</button>;
+}
+
+// Calculation questions (numeric answers, or worked LANGKAH steps) get the animated steps.
+const calcOf = (q: Question) => (q.numeric || /^LANGKAH:/m.test(q.explanation) ? q.prompt : undefined);
 
 function PotionButton({ count, used, onUse }: { count: number; used: boolean; onUse: () => void }) {
   return (

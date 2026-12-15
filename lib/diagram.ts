@@ -313,6 +313,21 @@ const cookies: Draw = (g, w, h) => {
   text(g, cx, cy + 24, "2. Next Request: Cookie", C.purple, 10);
 };
 
+// SMTP pushes mail between servers; the reader pulls it with IMAP/HTTP.
+const email: Draw = (g, w, h) => {
+  const cy = h * 0.52, bw = 116, gap = (w - 56 - bw * 4) / 3;
+  const xs = [0, 1, 2, 3].map((i) => 28 + i * (bw + gap));
+  text(g, w / 2, 16, "EMAIL: SMTP = PUSH, IMAP/HTTP = PULL", C.gold);
+  ["ALICE\nUSER AGENT", "MAIL SERVER\nPENGIRIM", "MAIL SERVER\nPENERIMA", "BOB\nUSER AGENT"].forEach((l, i) =>
+    boxLabel(g, xs[i], cy - 20, bw, 40, l, i === 0 || i === 3 ? C.purple : C.green));
+  [["SMTP", C.cyan], ["SMTP", C.cyan], ["IMAP / HTTP", C.gold]].forEach(([l, c], i) => {
+    if (i < 2) arrow(g, xs[i] + bw, cy, xs[i + 1], cy, c);
+    else arrow(g, xs[3], cy, xs[2] + bw, cy, c);
+    text(g, xs[i] + bw + gap / 2, cy - 28, l, c, 10);
+  });
+  text(g, w / 2, h - 14, "Bob MENARIK email dari server-nya; SMTP hanya MENDORONG", C.muted, 10);
+};
+
 const mime: Draw = (g, w, h) => {
   const cx = w / 2, cy = h * 0.56;
   text(g, cx, 16, "MIME: ENCODE BINER -> TEKS 7-BIT ASCII (BASE64) LEWAT SMTP", C.gold);
@@ -451,6 +466,7 @@ function pick(topic: string): Draw {
   if (has("dns")) return dnsCache;
   if (has("cookie")) return cookies;
   if (has("mime")) return mime;
+  if (has("email", "smtp")) return email;
   if (has("socket")) return socket;
   if (has("http", "accept-language")) return httpTimeline;
   if (has("demux", "demultiplexing")) return demux;

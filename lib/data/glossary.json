@@ -1,0 +1,1611 @@
+[
+  {
+    "term": "bit",
+    "match": [
+      "bit",
+      "bits",
+      "kbit",
+      "Mbit"
+    ],
+    "arti": "Satuan data paling kecil, isinya cuma 0 atau 1. kbit = 1.000 bit, Mbit = 1.000.000 bit.",
+    "ibarat": "Seperti satu lampu: nyala (1) atau mati (0).",
+    "guna": "Semua ukuran data di rumus jaringan harus diubah ke bit dulu.",
+    "rumus": "bit = byte x 8"
+  },
+  {
+    "term": "byte",
+    "match": [
+      "byte",
+      "bytes",
+      "KB",
+      "MB"
+    ],
+    "arti": "Kumpulan 8 bit. Jadi 1 byte = 8 bit. KB = ribuan byte, MB = jutaan byte.",
+    "ibarat": "Seperti satu kotak telur yang selalu berisi 8 butir (bit).",
+    "guna": "Soal sering memberi ukuran dalam byte, padahal rumus butuh bit. Jangan lupa kali 8.",
+    "rumus": "bit = byte x 8"
+  },
+  {
+    "term": "bps, kbps, Mbps, Gbps",
+    "match": [
+      "bps",
+      "kbps",
+      "Mbps",
+      "Gbps"
+    ],
+    "arti": "Bit per second: berapa bit yang bisa dikirim dalam 1 detik. k = ribu, M = juta, G = miliar. 12 Mbps = 12.000.000 bit per detik.",
+    "ibarat": "Seperti kecepatan keran: berapa liter air yang keluar tiap detik."
+  },
+  {
+    "term": "ms (milidetik)",
+    "match": [
+      "ms",
+      "milidetik"
+    ],
+    "arti": "1 milidetik = 1/1000 detik. Jadi 1 detik = 1000 ms, dan 0,001 detik = 1 ms.",
+    "ibarat": "Satu kedipan mata kira-kira 100 sampai 400 ms.",
+    "guna": "Hasil rumus biasanya dalam detik, sedangkan soal sering minta ms.",
+    "rumus": "ms = detik x 1000"
+  },
+  {
+    "term": "10^n (pangkat sepuluh)",
+    "match": [
+      "10^"
+    ],
+    "arti": "10^6 artinya angka 1 diikuti 6 angka nol = 1.000.000. 2 x 10^8 = 200.000.000. 10^-2 = 0,01.",
+    "ibarat": "Pangkat = 'berapa banyak angka nol di belakang angka 1'."
+  },
+  {
+    "term": "Simbol L, R, d, s",
+    "match": [
+      "L / R",
+      "L/R",
+      "d / s",
+      "d/s",
+      "R1",
+      "R2",
+      "R3",
+      "Rs",
+      "Rc",
+      "R_s",
+      "R_c"
+    ],
+    "arti": "L = ukuran paket (bit). R = kecepatan link (bps). d = jarak (meter). s = kecepatan rambat sinyal (m/s). R1, R2, R3 = kecepatan link ke-1, 2, 3. Rs = link server, Rc = link client.",
+    "ibarat": "Seperti soal truk: L = banyak barang, R = kecepatan memuat, d = jarak kota, s = kecepatan truk.",
+    "guna": "Huruf-huruf ini muncul di hampir semua rumus Chapter 1.",
+    "simbol": [
+      [
+        "L",
+        "ukuran paket dalam BIT. Cari di soal: 'paket berukuran ...' atau 'L = ...'. Kalau satuannya byte, kalikan 8. Kalau kbit, kalikan 1.000."
+      ],
+      [
+        "R",
+        "kecepatan link dalam bps. Cari di soal: 'link ... Mbps' atau 'R = ...'. 1 Mbps = 1.000.000 bps, 1 kbps = 1.000 bps."
+      ],
+      [
+        "d",
+        "jarak dalam meter (dari 'km' di soal, kali 1.000)."
+      ],
+      [
+        "s",
+        "kecepatan rambat sinyal (m/s), biasanya 2 x 10^8."
+      ],
+      [
+        "R1, R2, R3",
+        "kecepatan link ke-1, ke-2, ke-3 di jalur seri."
+      ],
+      [
+        "Rs, Rc",
+        "kecepatan link server (Rs) dan link client (Rc)."
+      ]
+    ]
+  },
+  {
+    "term": "min(...)",
+    "match": [
+      "min("
+    ],
+    "arti": "Ambil angka yang PALING KECIL. min(12, 4, 50) = 4.",
+    "ibarat": "Seperti memilih anak paling pendek di barisan.",
+    "guna": "Dipakai untuk mencari bottleneck dan throughput."
+  },
+  {
+    "term": "floor (bulatkan ke bawah)",
+    "match": [
+      "floor",
+      "bulatkan ke bawah"
+    ],
+    "arti": "Membulatkan ke bawah, buang komanya. floor(7,5) = 7.",
+    "ibarat": "Uang Rp7.500 cukup untuk 7 permen Rp1.000, bukan 8.",
+    "guna": "Dipakai di circuit switching: jatah user tidak boleh pecahan."
+  },
+  {
+    "term": "Paket",
+    "match": [
+      "paket",
+      "packet",
+      "packets"
+    ],
+    "arti": "Potongan kecil data yang dikirim lewat jaringan. Setiap paket membawa alamat pengirim dan alamat tujuan.",
+    "ibarat": "Seperti paket kiriman pos: ada isinya dan ada label alamatnya."
+  },
+  {
+    "term": "Link",
+    "match": [
+      "link"
+    ],
+    "arti": "Jalur penghubung antara dua perangkat, bisa berupa kabel atau sinyal nirkabel (Wi-Fi).",
+    "ibarat": "Seperti jalan raya yang menghubungkan dua kota."
+  },
+  {
+    "term": "Bandwidth / link rate",
+    "match": [
+      "bandwidth",
+      "link rate",
+      "rate link"
+    ],
+    "arti": "Kecepatan maksimal sebuah link mengirim data, dalam bps (simbol R).",
+    "ibarat": "Seperti lebar jalan tol: makin lebar, makin banyak mobil lewat tiap detik."
+  },
+  {
+    "term": "Host / end system",
+    "match": [
+      "host",
+      "end system",
+      "end systems"
+    ],
+    "arti": "Perangkat di ujung jaringan yang dipakai orang, seperti laptop, HP, atau server.",
+    "ibarat": "Seperti rumah-rumah di ujung jalan."
+  },
+  {
+    "term": "Router / switch",
+    "match": [
+      "router",
+      "switch"
+    ],
+    "arti": "Alat di tengah jaringan yang menerima paket lalu meneruskannya ke arah tujuan.",
+    "ibarat": "Seperti petugas di perempatan yang menunjukkan arah ke kota tujuan."
+  },
+  {
+    "term": "Client dan server",
+    "match": [
+      "client",
+      "server"
+    ],
+    "arti": "Client = yang MEMINTA (misalnya browser di HP-mu). Server = yang MELAYANI dan memberi data (misalnya komputer Google).",
+    "ibarat": "Client = pembeli, server = penjual di toko."
+  },
+  {
+    "term": "Protokol",
+    "match": [
+      "protokol",
+      "protocol"
+    ],
+    "arti": "Aturan yang disepakati dua perangkat supaya bisa saling mengerti.",
+    "ibarat": "Seperti aturan bertelepon: bilang 'halo' dulu, baru bicara, lalu 'dadah'."
+  },
+  {
+    "term": "Layer / protocol stack",
+    "match": [
+      "layer",
+      "protocol stack",
+      "Application layer",
+      "Transport layer",
+      "Network layer",
+      "Link layer",
+      "Physical layer",
+      "Physical"
+    ],
+    "arti": "Tugas jaringan dibagi jadi 5 lapisan dari atas ke bawah: Application, Transport, Network, Link, Physical. Router hanya punya 3 lapisan bawah.",
+    "ibarat": "Seperti kirim surat: tulis surat, masukkan amplop, tulis alamat, kantor pos, lalu truk pengantar."
+  },
+  {
+    "term": "Transmission delay (d_trans)",
+    "match": [
+      "d_trans",
+      "transmission delay",
+      "transmisi"
+    ],
+    "arti": "Waktu untuk 'mendorong' SEMUA bit paket ke kabel. Rumusnya L / R. Tidak tergantung jarak.",
+    "ibarat": "Seperti waktu memasukkan semua barang ke truk sebelum truk berangkat.",
+    "guna": "Untuk menghitung berapa lama satu paket 'dikeluarkan' seluruhnya ke kabel oleh pengirim atau router. Dijumlahkan dengan delay lain untuk mendapat total waktu kirim.",
+    "rumus": "d_trans = L / R",
+    "simbol": [
+      [
+        "L",
+        "ukuran paket dalam BIT. Cari di soal: 'paket berukuran ...' atau 'L = ...'. Kalau satuannya byte, kalikan 8. Kalau kbit, kalikan 1.000."
+      ],
+      [
+        "R",
+        "kecepatan link dalam bps. Cari di soal: 'link ... Mbps' atau 'R = ...'. 1 Mbps = 1.000.000 bps, 1 kbps = 1.000 bps."
+      ]
+    ]
+  },
+  {
+    "term": "Propagation delay (d_prop)",
+    "match": [
+      "d_prop",
+      "propagation delay",
+      "propagasi",
+      "propagation"
+    ],
+    "arti": "Waktu satu bit merambat dari ujung kabel ke ujung lainnya. Rumusnya d / s. Tidak tergantung ukuran paket.",
+    "ibarat": "Seperti lama perjalanan truk dari kota A ke kota B.",
+    "guna": "Untuk menghitung berapa lama sinyal menempuh panjang kabel. Penting untuk link jarak jauh.",
+    "rumus": "d_prop = d / s",
+    "simbol": [
+      [
+        "d",
+        "panjang kabel/jarak dalam METER. Cari di soal: 'jarak ... km' atau 'link ... km', lalu kali 1.000."
+      ],
+      [
+        "s",
+        "kecepatan rambat sinyal dalam m/s. Cari di soal: 'kecepatan rambat ...' atau 's = ...'. Biasanya 2 x 10^8 m/s."
+      ]
+    ]
+  },
+  {
+    "term": "Queuing delay / antrean",
+    "match": [
+      "queuing delay",
+      "queuing",
+      "antrean",
+      "queue"
+    ],
+    "arti": "Waktu paket menunggu giliran di router sebelum dikirim.",
+    "ibarat": "Seperti antre di kasir supermarket."
+  },
+  {
+    "term": "Nodal delay",
+    "match": [
+      "nodal delay",
+      "processing delay"
+    ],
+    "arti": "Total delay di satu router: processing (memeriksa paket) + queuing (antre) + transmission (mendorong) + propagation (merambat).",
+    "ibarat": "Seperti total waktu di loket: diperiksa, antre, dilayani, lalu berjalan ke loket berikutnya.",
+    "guna": "Untuk menghitung total waktu yang dihabiskan paket di satu router.",
+    "rumus": "d_nodal = d_proc + d_queue + d_trans + d_prop",
+    "simbol": [
+      [
+        "d_proc",
+        "waktu router memeriksa paket (biasanya sangat kecil, sering diabaikan)."
+      ],
+      [
+        "d_queue",
+        "waktu antre di router."
+      ],
+      [
+        "d_trans",
+        "L / R, waktu mendorong paket ke kabel."
+      ],
+      [
+        "d_prop",
+        "d / s, waktu sinyal merambat."
+      ]
+    ]
+  },
+  {
+    "term": "Store-and-forward",
+    "match": [
+      "store-and-forward"
+    ],
+    "arti": "Router harus menerima SELURUH paket dulu, baru boleh meneruskannya. Jadi transmission delay tiap link dijumlahkan.",
+    "ibarat": "Seperti kurir yang menunggu semua kardus terkumpul dulu, baru berangkat.",
+    "guna": "Untuk menghitung delay SATU paket yang melewati beberapa router.",
+    "rumus": "Total = L / R1 + L / R2 + ...",
+    "simbol": [
+      [
+        "L",
+        "ukuran paket dalam BIT. Cari di soal: 'paket berukuran ...' atau 'L = ...'. Kalau satuannya byte, kalikan 8. Kalau kbit, kalikan 1.000."
+      ],
+      [
+        "R1, R2",
+        "kecepatan tiap link yang dilewati, dari soal ('link 1 = ... Mbps')."
+      ]
+    ]
+  },
+  {
+    "term": "Throughput",
+    "match": [
+      "throughput"
+    ],
+    "arti": "Kecepatan data yang BENAR-BENAR sampai ke tujuan tiap detik. Ditentukan oleh link paling lambat.",
+    "ibarat": "Seperti air yang keluar di ujung selang, bukan di keran.",
+    "guna": "Untuk tahu kecepatan transfer file besar dari ujung ke ujung.",
+    "rumus": "Throughput = min(R1, R2, R3, ...)   atau   min(Rs, Rc, R / N)",
+    "simbol": [
+      [
+        "R1, R2, R3",
+        "kecepatan tiap link di jalur, dari soal."
+      ],
+      [
+        "Rs, Rc",
+        "link server dan link client."
+      ],
+      [
+        "R / N",
+        "jatah link bersama: kecepatan link tengah (R) dibagi jumlah pasangan yang berbagi (N)."
+      ]
+    ]
+  },
+  {
+    "term": "Bottleneck",
+    "match": [
+      "bottleneck"
+    ],
+    "arti": "Link paling lambat di sebuah jalur. Dia yang membatasi kecepatan seluruh jalur.",
+    "ibarat": "Leher botol yang sempit membuat air keluar pelan, walau botolnya besar."
+  },
+  {
+    "term": "End-to-end",
+    "match": [
+      "end-to-end"
+    ],
+    "arti": "Dari pengirim paling awal sampai penerima paling akhir, melewati semua link dan router.",
+    "ibarat": "Dari rumahmu sampai rumah nenek, bukan cuma satu ruas jalan."
+  },
+  {
+    "term": "Pipelining",
+    "match": [
+      "pipelined",
+      "pipelining"
+    ],
+    "arti": "Mengirim banyak paket berturut-turut tanpa menunggu, sehingga beberapa link bekerja bersamaan.",
+    "ibarat": "Seperti cuci piring beregu: satu mencuci, satu membilas, satu mengeringkan, semuanya bekerja bareng.",
+    "guna": "Untuk menghitung lama transfer file besar yang dipecah jadi banyak paket kecil.",
+    "rumus": "Waktu kirim file = F / R_bottleneck",
+    "simbol": [
+      [
+        "F",
+        "ukuran file dalam bit. Dari soal: 'file ... MB', kali 8 (dan kali 1.000.000 untuk MB)."
+      ],
+      [
+        "R_bottleneck",
+        "kecepatan link paling lambat = min(R1, R2, ...)."
+      ]
+    ]
+  },
+  {
+    "term": "Traffic intensity (La/R)",
+    "match": [
+      "traffic intensity",
+      "La/R",
+      "La / R"
+    ],
+    "arti": "Perbandingan data yang DATANG (L x a) dengan kemampuan link MENGIRIM (R). Di bawah 1 aman, mendekati 1 macet parah, di atas 1 kebanjiran.",
+    "ibarat": "Air masuk ember lebih cepat daripada air keluar: ember pasti meluap.",
+    "guna": "Untuk menebak apakah antrean di router akan aman (I < 1), macet parah (I mendekati 1), atau meluap (I > 1).",
+    "rumus": "I = (L x a) / R",
+    "simbol": [
+      [
+        "L",
+        "ukuran paket dalam BIT. Cari di soal: 'paket berukuran ...' atau 'L = ...'. Kalau satuannya byte, kalikan 8. Kalau kbit, kalikan 1.000."
+      ],
+      [
+        "a",
+        "arrival rate: berapa paket yang DATANG tiap detik. Cari di soal: '... paket/s' atau 'a = ...'."
+      ],
+      [
+        "L x a (La)",
+        "jumlah bit yang datang tiap detik."
+      ],
+      [
+        "R",
+        "kecepatan link KELUAR dari antrean (bps), dari soal."
+      ]
+    ]
+  },
+  {
+    "term": "Arrival rate (a)",
+    "match": [
+      "arrival rate"
+    ],
+    "arti": "Berapa paket atau request yang datang tiap detik.",
+    "ibarat": "Berapa pembeli yang datang ke kasir tiap menit.",
+    "guna": "Dipakai di rumus traffic intensity dan utilisasi web cache.",
+    "simbol": [
+      [
+        "a",
+        "jumlah paket/request per detik. Cari di soal: 'paket/s', 'req/s', atau 'request/s'."
+      ]
+    ]
+  },
+  {
+    "term": "Circuit switching",
+    "match": [
+      "circuit switching",
+      "circuit"
+    ],
+    "arti": "Jalur dipesan khusus untuk satu user sejak awal, dipakai atau tidak.",
+    "ibarat": "Seperti booking meja restoran: meja tetap kosong walau kamu belum datang.",
+    "guna": "Untuk menghitung berapa user yang bisa dilayani kalau tiap user memesan jalur tetap.",
+    "rumus": "Jumlah user maksimal = floor(R / R_user)",
+    "simbol": [
+      [
+        "R",
+        "kapasitas total link (dari soal)."
+      ],
+      [
+        "R_user",
+        "bandwidth yang dipesan tiap user (dari soal: 'tiap user butuh ...')."
+      ],
+      [
+        "floor",
+        "bulatkan ke bawah, karena jatah tidak boleh setengah."
+      ]
+    ]
+  },
+  {
+    "term": "Packet switching",
+    "match": [
+      "packet switching"
+    ],
+    "arti": "Data dipotong jadi paket dan berbagi jalur dengan pengguna lain tanpa memesan tempat.",
+    "ibarat": "Seperti jalan umum: siapa pun yang datang boleh lewat."
+  },
+  {
+    "term": "FDM dan TDM",
+    "match": [
+      "FDM",
+      "TDM"
+    ],
+    "arti": "Cara membagi link di circuit switching. FDM = tiap user dapat frekuensi sendiri. TDM = tiap user dapat giliran waktu sendiri.",
+    "ibarat": "FDM seperti stasiun radio (beda frekuensi). TDM seperti jadwal piket (beda giliran)."
+  },
+  {
+    "term": "Statistical multiplexing",
+    "match": [
+      "statistical multiplexing"
+    ],
+    "arti": "Link dibagi sesuai siapa yang sedang aktif, bukan jatah tetap. Karena jarang semua aktif bersamaan, lebih banyak user bisa dilayani.",
+    "ibarat": "Seperti kolam renang umum: tidak semua anggota berenang di jam yang sama.",
+    "guna": "Menjelaskan kenapa packet switching bisa melayani lebih banyak user daripada circuit switching.",
+    "rumus": "User aktif rata-rata = N x p",
+    "simbol": [
+      [
+        "N",
+        "jumlah user (dari soal)."
+      ],
+      [
+        "p",
+        "peluang/persentase waktu user aktif (dari soal: 'aktif 10%' berarti p = 0,1)."
+      ]
+    ]
+  },
+  {
+    "term": "Bursty",
+    "match": [
+      "bursty"
+    ],
+    "arti": "Kadang mengirim banyak sekali, lalu lama diam.",
+    "ibarat": "Seperti orang yang chat-nya beruntun, lalu menghilang berjam-jam."
+  },
+  {
+    "term": "Alamat IP",
+    "match": [
+      "IP",
+      "alamat IP",
+      "IP address"
+    ],
+    "arti": "Alamat sebuah perangkat di internet, misalnya 192.168.1.1.",
+    "ibarat": "Seperti alamat rumah yang dipakai kurir untuk mengantar paket."
+  },
+  {
+    "term": "Port",
+    "match": [
+      "port"
+    ],
+    "arti": "Nomor 'pintu' untuk aplikasi tertentu di dalam satu perangkat, misalnya port 80 untuk web.",
+    "ibarat": "Alamat IP = alamat gedung, port = nomor kamar di dalam gedung."
+  },
+  {
+    "term": "Packet sniffing",
+    "match": [
+      "sniffing",
+      "packet sniffing"
+    ],
+    "arti": "Serangan diam-diam: menyalin paket orang lain tanpa mengubah isinya.",
+    "ibarat": "Seperti menguping pembicaraan orang lain."
+  },
+  {
+    "term": "IP spoofing",
+    "match": [
+      "spoofing",
+      "IP spoofing"
+    ],
+    "arti": "Mengirim paket dengan alamat pengirim PALSU.",
+    "ibarat": "Seperti mengirim surat dengan menulis nama pengirim orang lain."
+  },
+  {
+    "term": "Man-in-the-middle (MITM)",
+    "match": [
+      "MITM",
+      "man-in-the-middle"
+    ],
+    "arti": "Penyerang berada di tengah komunikasi: bisa membaca DAN mengubah pesan.",
+    "ibarat": "Seperti tukang pos jahat yang membuka surat lalu mengganti isinya."
+  },
+  {
+    "term": "DoS / DDoS / botnet",
+    "match": [
+      "DDoS",
+      "DoS",
+      "denial-of-service",
+      "botnet"
+    ],
+    "arti": "Membanjiri target dengan trafik sampai lumpuh. DDoS memakai banyak komputer yang sudah disusupi (botnet).",
+    "ibarat": "Ribuan orang memenuhi pintu toko sehingga pembeli asli tidak bisa masuk."
+  },
+  {
+    "term": "Enkripsi / TLS / HTTPS",
+    "match": [
+      "enkripsi",
+      "TLS",
+      "HTTPS"
+    ],
+    "arti": "Enkripsi = mengacak isi pesan supaya hanya penerima yang bisa membaca. TLS adalah lapisan pengamannya, HTTPS = HTTP + TLS.",
+    "ibarat": "Seperti menulis surat dengan kode rahasia yang hanya kamu dan temanmu tahu."
+  },
+  {
+    "term": "HTTP",
+    "match": [
+      "HTTP",
+      "HTTP/1.0",
+      "HTTP/1.1"
+    ],
+    "arti": "Aturan yang dipakai browser untuk meminta halaman web ke server.",
+    "ibarat": "Seperti cara memesan makanan ke pelayan restoran."
+  },
+  {
+    "term": "HTTP/2",
+    "match": [
+      "HTTP/2"
+    ],
+    "arti": "HTTP versi lebih baru: banyak file dikirim berselang-seling di SATU koneksi, jadi file kecil tidak menunggu file besar.",
+    "ibarat": "Seperti kasir yang melayani beberapa pembeli bergantian sedikit-sedikit, bukan satu per satu sampai selesai."
+  },
+  {
+    "term": "QUIC / HTTP/3",
+    "match": [
+      "QUIC",
+      "HTTP/3"
+    ],
+    "arti": "Protokol baru yang menggabungkan 'salaman' koneksi dan pengamanan dalam satu kali bolak-balik (1 RTT).",
+    "ibarat": "Salaman sambil langsung menyerahkan kartu identitas, bukan dua langkah terpisah."
+  },
+  {
+    "term": "RTT (Round-Trip Time)",
+    "match": [
+      "RTT",
+      "round-trip",
+      "round trip"
+    ],
+    "arti": "Waktu pesan pergi ke server lalu balasannya kembali lagi.",
+    "ibarat": "Seperti waktu melempar bola ke teman sampai bolanya dilempar balik padamu.",
+    "guna": "Satuan waktu dasar di HTTP, DNS, dan TCP: setiap 'tanya-jawab' butuh 1 RTT.",
+    "simbol": [
+      [
+        "RTT",
+        "cari di soal: 'RTT = ... ms'."
+      ]
+    ]
+  },
+  {
+    "term": "Handshake",
+    "match": [
+      "handshake"
+    ],
+    "arti": "Saling sapa dulu untuk membuka koneksi, sebelum data dikirim. Di TCP butuh 1 RTT.",
+    "ibarat": "Seperti salaman dulu sebelum mulai mengobrol.",
+    "guna": "Membuka koneksi TCP sebelum data boleh dikirim. Selalu menambah 1 RTT."
+  },
+  {
+    "term": "Persistent / non-persistent",
+    "match": [
+      "persistent",
+      "non-persistent"
+    ],
+    "arti": "Non-persistent = setiap file membuka koneksi baru (lebih lambat). Persistent = satu koneksi dipakai untuk banyak file.",
+    "ibarat": "Non-persistent = telepon, tutup, telepon lagi untuk tiap pertanyaan. Persistent = satu telepon untuk semua pertanyaan.",
+    "guna": "Untuk menghitung berapa lama sebuah halaman web lengkap selesai dimuat.",
+    "rumus": "Non-persistent: 2 RTT x jumlah objek.   Persistent: 1 RTT (handshake) + 1 RTT x jumlah objek",
+    "simbol": [
+      [
+        "jumlah objek",
+        "1 file HTML + jumlah gambar/file lain di halaman (dari soal)."
+      ]
+    ]
+  },
+  {
+    "term": "Objek (web)",
+    "match": [
+      "objek"
+    ],
+    "arti": "Satu file di halaman web, misalnya file HTML, satu gambar, atau satu video.",
+    "ibarat": "Seperti satu barang di dalam satu kiriman."
+  },
+  {
+    "term": "Request dan response",
+    "match": [
+      "request",
+      "response",
+      "respons"
+    ],
+    "arti": "Request = permintaan dari client ke server. Response = jawaban server.",
+    "ibarat": "Request = 'Bu, beli roti satu.' Response = 'Ini rotinya.'"
+  },
+  {
+    "term": "GET",
+    "match": [
+      "GET"
+    ],
+    "arti": "Jenis request HTTP untuk MENGAMBIL sebuah file dari server.",
+    "ibarat": "Seperti bilang 'tolong ambilkan buku itu'."
+  },
+  {
+    "term": "Header",
+    "match": [
+      "header"
+    ],
+    "arti": "Bagian 'label' di awal pesan yang berisi info tambahan (alamat, ukuran, jenis), bukan isi utama.",
+    "ibarat": "Seperti tulisan di luar amplop surat."
+  },
+  {
+    "term": "Conditional GET / If-Modified-Since",
+    "match": [
+      "conditional GET",
+      "If-Modified-Since",
+      "304"
+    ],
+    "arti": "Request yang bilang 'kirim file ini HANYA kalau sudah berubah sejak tanggal sekian'. Kalau belum berubah, server menjawab 304 Not Modified tanpa mengirim file.",
+    "ibarat": "Tanya ke perpustakaan: 'Ada edisi baru? Kalau tidak ada, aku pakai yang di rumah saja.'"
+  },
+  {
+    "term": "Accept-Language dan nilai q",
+    "match": [
+      "Accept-Language",
+      "q-value",
+      "q="
+    ],
+    "arti": "Header untuk memberi tahu bahasa yang disukai browser. q = nilai suka dari 0 sampai 1. Kalau q tidak ditulis, nilainya 1 (paling disukai).",
+    "ibarat": "Seperti memberi nilai bintang ke makanan favorit."
+  },
+  {
+    "term": "Cookie",
+    "match": [
+      "cookie",
+      "cookies",
+      "Set-Cookie"
+    ],
+    "arti": "Kode pengenal kecil dari website yang disimpan browser, supaya website ingat siapa kamu pada kunjungan berikutnya.",
+    "ibarat": "Seperti kartu member toko: ditunjukkan setiap belanja supaya toko ingat poinmu."
+  },
+  {
+    "term": "Stateless / stateful",
+    "match": [
+      "stateless",
+      "stateful"
+    ],
+    "arti": "State = ingatan. Stateless = server tidak mengingat permintaan sebelumnya. Stateful = server mengingatnya.",
+    "ibarat": "Stateless seperti penjual yang lupa kamu setiap datang. Stateful seperti penjual langganan yang ingat pesananmu."
+  },
+  {
+    "term": "Load balancer",
+    "match": [
+      "load balancer",
+      "load balancing"
+    ],
+    "arti": "Pembagi tugas yang menyebarkan request ke beberapa server supaya tidak ada yang kewalahan.",
+    "ibarat": "Seperti petugas yang mengarahkan antrean ke kasir yang kosong."
+  },
+  {
+    "term": "Web cache",
+    "match": [
+      "web cache",
+      "cache",
+      "di-cache"
+    ],
+    "arti": "Tempat menyimpan SALINAN data yang sering dipakai, supaya lain kali lebih cepat diambil.",
+    "ibarat": "Seperti menyimpan buku favorit di meja belajar, jadi tidak perlu ke perpustakaan lagi.",
+    "guna": "Mengurangi trafik di access link dan mempercepat akses, karena request yang 'hit' tidak perlu keluar."
+  },
+  {
+    "term": "Hit rate dan miss rate",
+    "match": [
+      "hit rate",
+      "miss rate"
+    ],
+    "arti": "Hit = data ADA di cache (cepat). Miss = tidak ada, harus diambil dari server asli lewat access link. Miss rate = 1 - hit rate.",
+    "ibarat": "Hit = buku ada di meja. Miss = harus pergi ke perpustakaan.",
+    "guna": "Yang membebani access link adalah MISS, jadi rumus utilisasi memakai 1 - p.",
+    "rumus": "miss rate = 1 - hit rate",
+    "simbol": [
+      [
+        "p (hit rate)",
+        "persentase request yang dijawab cache. Dari soal: 'hit rate 0,4' atau '40%'."
+      ],
+      [
+        "1 - p",
+        "miss rate, bagian yang tetap lewat access link."
+      ]
+    ]
+  },
+  {
+    "term": "Access link",
+    "match": [
+      "access link",
+      "R_access"
+    ],
+    "arti": "Link yang menghubungkan jaringan kampus atau rumah ke internet luar.",
+    "ibarat": "Seperti satu-satunya jalan keluar dari kompleks perumahan."
+  },
+  {
+    "term": "Utilisasi",
+    "match": [
+      "utilisasi",
+      "utilization"
+    ],
+    "arti": "Seberapa penuh sebuah link dipakai, dari 0 sampai 1. 0,56 berarti terpakai 56%.",
+    "ibarat": "Seperti seberapa penuh sebuah gelas terisi air.",
+    "guna": "Untuk tahu seberapa penuh access link. Mendekati 1 berarti delay meledak.",
+    "rumus": "Utilisasi = trafik yang lewat / kecepatan link   (web cache: (1 - p) x a x L / R_access)",
+    "simbol": [
+      [
+        "p",
+        "hit rate cache (dari soal)."
+      ],
+      [
+        "a",
+        "request per detik (dari soal: 'req/s')."
+      ],
+      [
+        "L",
+        "ukuran objek dalam bit (dari soal)."
+      ],
+      [
+        "R_access",
+        "kecepatan access link (dari soal)."
+      ]
+    ]
+  },
+  {
+    "term": "LAN",
+    "match": [
+      "LAN"
+    ],
+    "arti": "Jaringan lokal di dalam satu gedung atau kampus.",
+    "ibarat": "Seperti jalan-jalan kecil di dalam satu kompleks."
+  },
+  {
+    "term": "DNS",
+    "match": [
+      "DNS"
+    ],
+    "arti": "Buku telepon internet: menerjemahkan nama website (misalnya www.its.ac.id) menjadi alamat IP.",
+    "ibarat": "Seperti melihat kontak 'Ibu' di HP untuk mendapatkan nomor teleponnya."
+  },
+  {
+    "term": "Local DNS server",
+    "match": [
+      "Local DNS",
+      "local DNS server",
+      "Local DNS server"
+    ],
+    "arti": "Server DNS terdekat (milik kampus atau ISP) yang mencarikan jawaban untuk host-mu.",
+    "ibarat": "Seperti kakak yang kamu mintai tolong mencari nomor telepon."
+  },
+  {
+    "term": "Root DNS server",
+    "match": [
+      "Root DNS",
+      "root server",
+      "root"
+    ],
+    "arti": "Server DNS paling atas. Dia tahu alamat semua TLD server.",
+    "ibarat": "Seperti kantor pusat informasi yang tahu kantor cabang mana yang harus ditanya."
+  },
+  {
+    "term": "TLD server",
+    "match": [
+      "TLD"
+    ],
+    "arti": "Top-Level Domain server: mengurus akhiran nama seperti .com, .org, .id.",
+    "ibarat": "Seperti kantor cabang yang mengurus satu wilayah."
+  },
+  {
+    "term": "Authoritative DNS server",
+    "match": [
+      "authoritative"
+    ],
+    "arti": "Server DNS 'pemilik resmi' sebuah domain. Dia tahu jawaban pastinya.",
+    "ibarat": "Seperti bertanya langsung ke pemilik rumah, bukan ke tetangga."
+  },
+  {
+    "term": "Lookup / resolve / iterative",
+    "match": [
+      "lookup",
+      "resolve",
+      "iterative"
+    ],
+    "arti": "Lookup atau resolve = mencari alamat IP dari sebuah nama. Iterative = local DNS bertanya satu per satu: root, lalu TLD, lalu authoritative.",
+    "ibarat": "Seperti bertanya jalan dari orang ke orang sampai ketemu alamatnya."
+  },
+  {
+    "term": "DNS record (A, NS, CNAME, MX)",
+    "match": [
+      "CNAME",
+      "MX",
+      "resource record",
+      "NS record"
+    ],
+    "arti": "Baris data di DNS. A = nama ke alamat IP. NS = server DNS sebuah domain. CNAME = nama alias ke nama asli. MX = server email sebuah domain.",
+    "ibarat": "Seperti kolom-kolom di buku kontak: nomor HP, alamat, email."
+  },
+  {
+    "term": "Hostname / domain",
+    "match": [
+      "hostname",
+      "domain"
+    ],
+    "arti": "Nama perangkat atau website yang mudah diingat manusia, misalnya www.its.ac.id.",
+    "ibarat": "Seperti nama orang, sedangkan alamat IP seperti nomor KTP-nya."
+  },
+  {
+    "term": "TTL",
+    "match": [
+      "TTL"
+    ],
+    "arti": "Time To Live: berapa lama data di cache boleh dipakai sebelum dianggap kedaluwarsa.",
+    "ibarat": "Seperti tanggal kedaluwarsa di kemasan susu."
+  },
+  {
+    "term": "ISP",
+    "match": [
+      "ISP"
+    ],
+    "arti": "Internet Service Provider: perusahaan penyedia internet.",
+    "ibarat": "Seperti PDAM, tapi yang dialirkan internet, bukan air."
+  },
+  {
+    "term": "SMTP",
+    "match": [
+      "SMTP"
+    ],
+    "arti": "Protokol untuk MENGIRIM (mendorong) email ke mail server, termasuk antar mail server.",
+    "ibarat": "Seperti tukang pos yang mengantar surat ke kantor pos tujuan."
+  },
+  {
+    "term": "IMAP / POP3",
+    "match": [
+      "IMAP",
+      "POP3"
+    ],
+    "arti": "Protokol untuk MEMBACA (menarik) email dari mail server milikmu.",
+    "ibarat": "Seperti membuka kotak surat di rumahmu sendiri."
+  },
+  {
+    "term": "Mail server dan user agent",
+    "match": [
+      "mail server",
+      "user agent"
+    ],
+    "arti": "Mail server = komputer yang menyimpan dan mengirim email. User agent = aplikasi email di HP atau laptopmu (misalnya Gmail).",
+    "ibarat": "Mail server = kantor pos. User agent = kamu yang menulis dan membaca surat."
+  },
+  {
+    "term": "MIME",
+    "match": [
+      "MIME"
+    ],
+    "arti": "Aturan tambahan email supaya bisa mengirim lampiran seperti gambar atau file, dengan mengubahnya jadi teks biasa.",
+    "ibarat": "Seperti melipat gambar besar supaya muat di amplop kecil."
+  },
+  {
+    "term": "ASCII / 7-bit",
+    "match": [
+      "ASCII",
+      "7-bit"
+    ],
+    "arti": "Kode standar untuk huruf, angka, dan tanda baca biasa (huruf Inggris). SMTP lama hanya bisa mengirim teks ASCII 7-bit.",
+    "ibarat": "Seperti mesin ketik yang hanya punya huruf A sampai Z."
+  },
+  {
+    "term": "Base64",
+    "match": [
+      "Base64"
+    ],
+    "arti": "Cara mengubah data biner (misalnya gambar) menjadi huruf dan angka biasa supaya bisa dikirim lewat email.",
+    "ibarat": "Seperti menerjemahkan gambar menjadi kode huruf, lalu penerima menerjemahkannya kembali."
+  },
+  {
+    "term": "Biner",
+    "match": [
+      "biner",
+      "binary"
+    ],
+    "arti": "Data dalam bentuk deretan 0 dan 1. File gambar, video, dan program disimpan dalam bentuk biner.",
+    "ibarat": "Bahasa komputer yang hanya punya dua 'huruf': 0 dan 1."
+  },
+  {
+    "term": "Socket",
+    "match": [
+      "socket",
+      "serverSocket",
+      "connectionSocket",
+      "clientSocket"
+    ],
+    "arti": "'Pintu' tempat aplikasi mengirim dan menerima data lewat jaringan.",
+    "ibarat": "Seperti colokan telepon untuk aplikasi."
+  },
+  {
+    "term": "bind / listen / accept / connect",
+    "match": [
+      "bind(",
+      "listen(",
+      "accept(",
+      "connect(",
+      "sendto(",
+      "backlog"
+    ],
+    "arti": "bind = memasang alamat dan port ke socket. listen = mulai menunggu tamu (backlog = panjang antrean tamu). accept = menerima tamu dan mendapat socket baru. connect = client mengetuk pintu server. sendto = mengirim pesan UDP.",
+    "ibarat": "Toko: pasang papan nama (bind), buka pintu (listen), sambut pembeli (accept). Pembeli mengetuk pintu (connect)."
+  },
+  {
+    "term": "DASH (streaming video)",
+    "match": [
+      "DASH",
+      "chunk",
+      "bit rate"
+    ],
+    "arti": "Video dipotong kecil-kecil (chunk) dan disimpan dalam beberapa kualitas. Pemutar memilih kualitas yang sesuai kecepatan internet saat itu.",
+    "ibarat": "Seperti YouTube yang otomatis turun ke 360p saat sinyal lemah."
+  },
+  {
+    "term": "TCP",
+    "match": [
+      "TCP"
+    ],
+    "arti": "Protokol transport yang ANDAL: data dijamin sampai, urut, dan dikirim ulang kalau hilang.",
+    "ibarat": "Seperti kirim paket pakai resi dan tanda terima."
+  },
+  {
+    "term": "UDP",
+    "match": [
+      "UDP"
+    ],
+    "arti": "Protokol transport yang cepat tapi TANPA jaminan: tidak ada koneksi, tidak ada kirim ulang.",
+    "ibarat": "Seperti membagikan brosur: cepat, tapi tidak dicek sampai atau tidak."
+  },
+  {
+    "term": "Segmen / datagram",
+    "match": [
+      "segmen",
+      "segment",
+      "datagram"
+    ],
+    "arti": "Nama paket di transport layer. Di TCP disebut segmen, di UDP disebut datagram.",
+    "ibarat": "Seperti satu kardus dalam pengiriman barang."
+  },
+  {
+    "term": "Demultiplexing",
+    "match": [
+      "demultiplexing",
+      "demux",
+      "multiplexing"
+    ],
+    "arti": "Demultiplexing = mengantar data yang datang ke socket aplikasi yang tepat, berdasarkan nomor port. Multiplexing = kebalikannya, mengumpulkan data dari banyak aplikasi untuk dikirim.",
+    "ibarat": "Seperti satpam apartemen yang mengantar paket ke nomor kamar yang benar."
+  },
+  {
+    "term": "4-tuple / 2-tuple",
+    "match": [
+      "4-tuple",
+      "2-tuple",
+      "tuple"
+    ],
+    "arti": "TCP mengenali socket dari 4 data: IP asal, port asal, IP tujuan, port tujuan. UDP cukup 2 data: IP tujuan dan port tujuan.",
+    "ibarat": "Seperti mengenali surat dari nama pengirim, alamat pengirim, nama penerima, dan alamat penerima."
+  },
+  {
+    "term": "Source dan destination",
+    "match": [
+      "source",
+      "dest",
+      "destination"
+    ],
+    "arti": "Source = asal (pengirim). Destination (dest) = tujuan (penerima).",
+    "ibarat": "Seperti alamat pengirim dan alamat penerima di amplop."
+  },
+  {
+    "term": "Checksum",
+    "match": [
+      "checksum"
+    ],
+    "arti": "Angka pengecek untuk mendeteksi apakah data rusak di perjalanan. Pengirim menghitungnya, penerima mengecek ulang.",
+    "ibarat": "Seperti menghitung jumlah kelereng sebelum dan sesudah dikirim. Kalau beda, ada yang hilang.",
+    "guna": "Supaya penerima bisa mengecek: jumlah semua word + checksum harus semuanya 1. Kalau ada 0, data rusak.",
+    "rumus": "1) jumlahkan semua word  2) carry keluar ditambahkan ke kanan (wraparound)  3) balik semua bit (invert)"
+  },
+  {
+    "term": "Carry dan wraparound",
+    "match": [
+      "carry",
+      "wraparound"
+    ],
+    "arti": "Carry = angka 'simpanan' yang keluar saat penjumlahan melebihi tempat. Wraparound = carry itu ditambahkan lagi ke bit paling kanan.",
+    "ibarat": "Seperti 'simpan 1' saat menjumlah bersusun, tapi simpanannya diputar ke belakang."
+  },
+  {
+    "term": "Invert / 1s complement",
+    "match": [
+      "invert",
+      "1s complement",
+      "di-invert",
+      "dibalik"
+    ],
+    "arti": "Membalik semua bit: 0 jadi 1, 1 jadi 0. Contoh: 0100 jadi 1011.",
+    "ibarat": "Seperti membalik semua saklar lampu: yang nyala jadi mati, yang mati jadi nyala."
+  },
+  {
+    "term": "RDT (Reliable Data Transfer)",
+    "match": [
+      "RDT",
+      "rdt2.2",
+      "rdt3.0",
+      "rdt"
+    ],
+    "arti": "Cara supaya data sampai dengan benar walaupun jaringan bisa merusak atau menghilangkan paket. Versinya bertingkat: rdt2.2, rdt3.0, dan seterusnya.",
+    "ibarat": "Seperti aturan main kirim pesan berantai supaya pesannya tidak salah."
+  },
+  {
+    "term": "ACK",
+    "match": [
+      "ACK",
+      "ACKs",
+      "di-ACK",
+      "acknowledgment",
+      "acknowledgement"
+    ],
+    "arti": "Acknowledgment: pesan 'sudah kuterima' dari penerima ke pengirim. Nomor ACK = nomor byte BERIKUTNYA yang ditunggu.",
+    "ibarat": "Seperti membalas 'oke, sudah sampai' di chat."
+  },
+  {
+    "term": "NAK",
+    "match": [
+      "NAK"
+    ],
+    "arti": "Pesan 'datanya rusak, tolong kirim ulang'.",
+    "ibarat": "Seperti bilang 'suaranya putus-putus, ulangi dong'."
+  },
+  {
+    "term": "Duplicate ACK",
+    "match": [
+      "duplicate ACK",
+      "dup ACK",
+      "duplicate",
+      "Duplicate ACK",
+      "Duplicate ACKs",
+      "dup ACKs"
+    ],
+    "arti": "ACK dengan nomor sama yang dikirim berulang. Tandanya ada segmen yang hilang atau terlompati. 3 duplicate ACK = sinyal kuat ada paket hilang.",
+    "ibarat": "Teman terus bilang 'aku masih nunggu halaman 5', berarti halaman 5 belum sampai."
+  },
+  {
+    "term": "Cumulative ACK",
+    "match": [
+      "cumulative",
+      "kumulatif"
+    ],
+    "arti": "Satu ACK sekaligus menyatakan SEMUA byte sebelumnya sudah diterima. ACK 500 = byte 0 sampai 499 sudah ada.",
+    "ibarat": "Seperti bilang 'aku sudah baca sampai halaman 499', jadi tidak perlu menyebut halaman satu per satu.",
+    "rumus": "ACK number = nomor byte terakhir yang diterima berurutan + 1"
+  },
+  {
+    "term": "Sequence number",
+    "match": [
+      "sequence number",
+      "seq"
+    ],
+    "arti": "Nomor urut data, supaya penerima tahu urutannya dan bisa mengenali kiriman ganda (duplikat).",
+    "ibarat": "Seperti nomor halaman di buku.",
+    "guna": "Supaya penerima bisa mengurutkan data dan membuang kiriman ganda."
+  },
+  {
+    "term": "Timer / timeout",
+    "match": [
+      "timer",
+      "timeout",
+      "countdown"
+    ],
+    "arti": "Timer = jam hitung mundur. Timeout = waktunya habis sebelum ACK datang, jadi paket dikirim ulang.",
+    "ibarat": "Seperti menunggu balasan chat. Kalau terlalu lama, kamu kirim ulang pesannya.",
+    "guna": "Satu-satunya cara pengirim tahu paket atau ACK hilang: tidak ada kabar sampai waktunya habis."
+  },
+  {
+    "term": "Premature timeout",
+    "match": [
+      "premature"
+    ],
+    "arti": "Timer habis terlalu cepat, padahal paket atau ACK sebenarnya tidak hilang, hanya lambat. Akibatnya muncul kiriman ganda.",
+    "ibarat": "Mengirim ulang chat padahal temanmu sedang mengetik balasan."
+  },
+  {
+    "term": "Retransmit (kirim ulang)",
+    "match": [
+      "retransmit",
+      "retransmisi",
+      "kirim ulang",
+      "dikirim ulang"
+    ],
+    "arti": "Mengirim ulang paket yang dianggap hilang atau rusak.",
+    "ibarat": "Seperti mengulang kalimat karena temanmu tidak mendengar."
+  },
+  {
+    "term": "Stop-and-wait",
+    "match": [
+      "stop-and-wait"
+    ],
+    "arti": "Kirim 1 paket, tunggu ACK-nya, baru kirim paket berikutnya.",
+    "ibarat": "Seperti mengoper bola satu per satu dan menunggu bolanya dikembalikan."
+  },
+  {
+    "term": "Sliding window",
+    "match": [
+      "sliding window",
+      "window"
+    ],
+    "arti": "'Jendela' berisi nomor paket yang boleh dikirim tanpa menunggu ACK. Jendelanya bergeser setiap ACK datang.",
+    "ibarat": "Seperti jendela kereta yang terus bergeser melewati pemandangan.",
+    "rumus": "Boleh dikirim = nomor di dalam window yang belum dikirim",
+    "simbol": [
+      [
+        "N",
+        "ukuran window: berapa paket boleh 'di jalan' tanpa ACK (dari soal)."
+      ]
+    ]
+  },
+  {
+    "term": "In-order, out-of-order, gap",
+    "match": [
+      "in-order",
+      "out-of-order",
+      "gap"
+    ],
+    "arti": "In-order = data datang sesuai urutan. Out-of-order = datang melompat urutan. Gap = ada bagian yang bolong di tengah.",
+    "ibarat": "Halaman 1, 2, 3 (in-order). Halaman 1, 2, 4 (out-of-order, halaman 3 bolong = gap)."
+  },
+  {
+    "term": "Delayed ACK",
+    "match": [
+      "delayed ACK",
+      "Delayed ACK"
+    ],
+    "arti": "Penerima menunda ACK (sampai 500 ms) untuk menunggu segmen berikutnya, supaya bisa dijawab sekaligus.",
+    "ibarat": "Menunggu sebentar supaya bisa membalas dua chat sekaligus."
+  },
+  {
+    "term": "RFC",
+    "match": [
+      "RFC"
+    ],
+    "arti": "Dokumen resmi standar internet. RFC 5681 mengatur aturan ACK dan congestion control TCP. RFC 6298 mengatur timer TCP.",
+    "ibarat": "Seperti buku peraturan resmi sebuah olahraga."
+  },
+  {
+    "term": "Buffer",
+    "match": [
+      "buffer"
+    ],
+    "arti": "Tempat penyimpanan sementara untuk data yang menunggu diproses.",
+    "ibarat": "Seperti keranjang belanja sebelum barangnya dibayar di kasir."
+  },
+  {
+    "term": "Flow control / rwnd",
+    "match": [
+      "flow control",
+      "rwnd",
+      "receive window"
+    ],
+    "arti": "Flow control = mencegah pengirim membanjiri PENERIMA. rwnd = sisa ruang buffer yang diumumkan penerima di header TCP.",
+    "ibarat": "Penerima bilang 'ember aku tinggal muat 3 liter, jangan tuang lebih'.",
+    "guna": "Supaya buffer penerima tidak meluap."
+  },
+  {
+    "term": "Congestion control / cwnd",
+    "match": [
+      "congestion control",
+      "congestion",
+      "cwnd"
+    ],
+    "arti": "Congestion control = mencegah pengirim membanjiri JARINGAN. cwnd = batas data yang boleh dikirim, dihitung sendiri oleh pengirim (tidak dikirim di header).",
+    "ibarat": "Seperti pengemudi yang memperlambat mobil saat jalan mulai macet.",
+    "guna": "Menentukan berapa banyak data yang boleh dikirim sekaligus tanpa membuat jaringan macet."
+  },
+  {
+    "term": "MSS",
+    "match": [
+      "MSS"
+    ],
+    "arti": "Maximum Segment Size: ukuran segmen terbesar. cwnd sering dihitung dalam satuan MSS (anggap saja = jumlah segmen).",
+    "ibarat": "Seperti ukuran kardus standar dalam pengiriman."
+  },
+  {
+    "term": "ssthresh",
+    "match": [
+      "ssthresh"
+    ],
+    "arti": "Slow start threshold: batas tempat cwnd berhenti naik berlipat ganda dan mulai naik pelan-pelan. Saat ada loss, ssthresh = cwnd / 2.",
+    "ibarat": "Seperti garis batas kecepatan: di bawah garis boleh ngebut, di atasnya harus pelan.",
+    "guna": "Menentukan kapan TCP berhenti 'ngebut' (slow start) dan mulai hati-hati.",
+    "rumus": "Saat loss: ssthresh = cwnd / 2",
+    "simbol": [
+      [
+        "cwnd",
+        "nilai cwnd TEPAT saat loss terjadi (dari soal atau grafik)."
+      ]
+    ]
+  },
+  {
+    "term": "Slow start",
+    "match": [
+      "slow start"
+    ],
+    "arti": "Fase awal TCP: cwnd naik 2 kali lipat setiap RTT (1, 2, 4, 8, ...) sampai mencapai ssthresh.",
+    "ibarat": "Namanya 'slow', tapi naiknya cepat, seperti lipat kertas yang tebalnya berlipat ganda.",
+    "rumus": "cwnd_baru = cwnd x 2 (setiap RTT)"
+  },
+  {
+    "term": "Congestion avoidance",
+    "match": [
+      "congestion avoidance"
+    ],
+    "arti": "Fase hati-hati: cwnd naik hanya 1 setiap RTT.",
+    "ibarat": "Seperti naik tangga satu anak tangga setiap langkah.",
+    "rumus": "cwnd_baru = cwnd + 1 (setiap RTT)"
+  },
+  {
+    "term": "Fast retransmit / fast recovery",
+    "match": [
+      "fast recovery",
+      "fast retransmit"
+    ],
+    "arti": "Reaksi TCP Reno saat 3 duplicate ACK: langsung kirim ulang segmen yang hilang, ssthresh = cwnd / 2, cwnd = ssthresh + 3, tanpa mulai dari 1.",
+    "ibarat": "Jatuh sedikit lalu langsung lanjut berlari, bukan kembali ke garis start.",
+    "guna": "Membuat TCP Reno pulih cepat dari kehilangan satu paket tanpa mulai dari 1.",
+    "rumus": "ssthresh = cwnd / 2,   cwnd = ssthresh + 3",
+    "simbol": [
+      [
+        "cwnd",
+        "nilai cwnd saat 3 duplicate ACK datang (dari soal)."
+      ],
+      [
+        "+3",
+        "karena 3 duplicate ACK = 3 segmen sudah sampai ke penerima."
+      ]
+    ]
+  },
+  {
+    "term": "TCP Tahoe dan TCP Reno",
+    "match": [
+      "Tahoe",
+      "Reno"
+    ],
+    "arti": "Dua versi TCP. Tahoe: loss apa pun, cwnd kembali ke 1. Reno: kalau 3 duplicate ACK, cwnd dipotong setengah; kalau timeout, kembali ke 1.",
+    "ibarat": "Tahoe = setiap jatuh mulai dari nol. Reno = jatuh ringan cukup mundur setengah.",
+    "rumus": "Tahoe (loss apa pun): cwnd = 1.   Reno (3 dup ACK): cwnd = cwnd / 2 + 3.   Reno (timeout): cwnd = 1"
+  },
+  {
+    "term": "Loss (paket hilang)",
+    "match": [
+      "loss",
+      "packet loss"
+    ],
+    "arti": "Paket hilang di jaringan, biasanya karena buffer router penuh lalu paketnya dibuang.",
+    "ibarat": "Seperti surat yang hilang di jalan."
+  },
+  {
+    "term": "Transmission round",
+    "match": [
+      "transmission round"
+    ],
+    "arti": "Satu putaran pengiriman, kira-kira sama dengan 1 RTT.",
+    "ibarat": "Seperti satu ronde permainan."
+  },
+  {
+    "term": "SampleRTT dan EstimatedRTT",
+    "match": [
+      "SampleRTT",
+      "EstimatedRTT",
+      "Est_lama",
+      "Est_baru"
+    ],
+    "arti": "SampleRTT = RTT yang baru saja diukur. EstimatedRTT = rata-rata RTT yang dihaluskan: 87,5% nilai lama + 12,5% sampel baru.",
+    "ibarat": "Seperti nilai rapor: satu ulangan jelek tidak langsung membuat rapormu jelek.",
+    "guna": "Memperkirakan RTT yang 'wajar' untuk menentukan kapan timeout.",
+    "rumus": "Est_baru = (1 - α) x Est_lama + α x SampleRTT",
+    "simbol": [
+      [
+        "Est_lama",
+        "EstimatedRTT sebelumnya (dari soal)."
+      ],
+      [
+        "SampleRTT",
+        "RTT yang baru diukur (dari soal)."
+      ],
+      [
+        "α (alpha)",
+        "bobot sampel baru, biasanya 0,125."
+      ]
+    ]
+  },
+  {
+    "term": "DevRTT",
+    "match": [
+      "DevRTT",
+      "Dev_lama",
+      "Dev_baru"
+    ],
+    "arti": "Seberapa jauh RTT biasanya melenceng dari rata-rata (seberapa 'labil' RTT-nya).",
+    "ibarat": "Seperti seberapa sering bus datang lebih cepat atau lebih telat dari jadwal.",
+    "guna": "Mengukur seberapa labil RTT, supaya timeout punya 'waktu jaga-jaga'.",
+    "rumus": "Dev_baru = (1 - β) x Dev_lama + β x |SampleRTT - Est_lama|",
+    "simbol": [
+      [
+        "Dev_lama",
+        "DevRTT sebelumnya (dari soal)."
+      ],
+      [
+        "|SampleRTT - Est_lama|",
+        "selisih sampel dengan estimasi LAMA, selalu positif."
+      ],
+      [
+        "β (beta)",
+        "bobot, biasanya 0,25."
+      ]
+    ]
+  },
+  {
+    "term": "TimeoutInterval",
+    "match": [
+      "TimeoutInterval"
+    ],
+    "arti": "Lama menunggu ACK sebelum dianggap timeout: EstimatedRTT + 4 x DevRTT.",
+    "ibarat": "Waktu tunggu normal ditambah 'waktu jaga-jaga'.",
+    "guna": "Menentukan berapa lama sender menunggu ACK sebelum mengirim ulang.",
+    "rumus": "TimeoutInterval = EstimatedRTT + 4 x DevRTT",
+    "simbol": [
+      [
+        "EstimatedRTT",
+        "rata-rata RTT (hitung dulu kalau ada SampleRTT baru)."
+      ],
+      [
+        "4 x DevRTT",
+        "margin jaga-jaga."
+      ]
+    ]
+  },
+  {
+    "term": "alpha dan beta",
+    "match": [
+      "alpha",
+      "beta",
+      "α",
+      "β"
+    ],
+    "arti": "Bobot di rumus RTT. Nilai yang umum: alpha = 0,125 (untuk EstimatedRTT) dan beta = 0,25 (untuk DevRTT).",
+    "ibarat": "Seperti persentase nilai tugas dan nilai ujian di rapor."
+  },
+  {
+    "term": "EWMA",
+    "match": [
+      "EWMA"
+    ],
+    "arti": "Exponentially Weighted Moving Average: rata-rata yang lebih mementingkan nilai lama, jadi berubah pelan-pelan.",
+    "ibarat": "Seperti kebiasaan: tidak langsung berubah karena satu kejadian."
+  },
+  {
+    "term": "TCP fairness",
+    "match": [
+      "fairness"
+    ],
+    "arti": "TCP berusaha membagi bandwidth sama rata untuk SETIAP KONEKSI. Aplikasi dengan banyak koneksi mendapat bagian lebih besar.",
+    "ibarat": "Kue dibagi rata per piring, jadi yang membawa 3 piring dapat 3 potong.",
+    "guna": "Untuk menghitung bagian bandwidth yang didapat sebuah aplikasi.",
+    "rumus": "Jatah per koneksi = R / (k + m).   Jatah aplikasi dengan m koneksi = m x R / (k + m)",
+    "simbol": [
+      [
+        "R",
+        "kecepatan link bottleneck (dari soal)."
+      ],
+      [
+        "k",
+        "jumlah koneksi yang SUDAH ada (dari soal)."
+      ],
+      [
+        "m",
+        "jumlah koneksi yang dibuka aplikasi baru (dari soal)."
+      ]
+    ]
+  },
+  {
+    "term": "FSM",
+    "match": [
+      "FSM"
+    ],
+    "arti": "Finite State Machine: diagram yang menunjukkan keadaan (state) dan kejadian yang membuat keadaan berpindah.",
+    "ibarat": "Seperti lampu lalu lintas: merah, lalu hijau, lalu kuning, lalu merah lagi."
+  },
+  {
+    "term": "Frame",
+    "match": [
+      "frame"
+    ],
+    "arti": "Potongan data kecil. Di HTTP/2, satu file dipecah jadi banyak frame supaya bisa dikirim berselang-seling.",
+    "ibarat": "Seperti potongan puzzle yang nanti disusun lagi."
+  },
+  {
+    "term": "Head-of-line blocking",
+    "match": [
+      "head-of-line"
+    ],
+    "arti": "File besar di depan antrean membuat file kecil di belakangnya ikut menunggu lama.",
+    "ibarat": "Seperti antre kasir di belakang orang yang belanjaannya satu troli penuh."
+  },
+  {
+    "term": "HTTP Fetch Time",
+    "match": [
+      "fetch time"
+    ],
+    "arti": "Total waktu dari browser mulai membuka koneksi sampai seluruh file diterima.",
+    "guna": "Untuk menghitung lama mengambil satu file web.",
+    "rumus": "Fetch Time = 2 x RTT + L / R",
+    "simbol": [
+      [
+        "2 x RTT",
+        "1 RTT untuk handshake TCP + 1 RTT untuk request dan byte pertama jawaban."
+      ],
+      [
+        "RTT",
+        "dari soal: 'RTT = ... ms'."
+      ],
+      [
+        "L",
+        "ukuran paket dalam BIT. Cari di soal: 'paket berukuran ...' atau 'L = ...'. Kalau satuannya byte, kalikan 8. Kalau kbit, kalikan 1.000."
+      ],
+      [
+        "R",
+        "kecepatan link dalam bps. Cari di soal: 'link ... Mbps' atau 'R = ...'. 1 Mbps = 1.000.000 bps, 1 kbps = 1.000 bps."
+      ]
+    ],
+    "ibarat": "Salaman (1 RTT), memesan (1 RTT), lalu menunggu barangnya selesai dimasukkan ke tas (L / R)."
+  },
+  {
+    "term": "Sender dan receiver",
+    "match": [
+      "sender",
+      "receiver",
+      "pengirim",
+      "penerima"
+    ],
+    "arti": "Sender = pihak yang MENGIRIM data. Receiver = pihak yang MENERIMA data.",
+    "ibarat": "Sender = yang melempar bola, receiver = yang menangkap."
+  },
+  {
+    "term": "Koneksi",
+    "match": [
+      "koneksi",
+      "connection",
+      "connections"
+    ],
+    "arti": "Hubungan yang dibuka dulu antara dua perangkat sebelum bertukar data (di TCP lewat handshake).",
+    "ibarat": "Seperti sambungan telepon: harus tersambung dulu baru bisa bicara."
+  },
+  {
+    "term": "User",
+    "match": [
+      "user",
+      "pengguna"
+    ],
+    "arti": "Orang (atau perangkatnya) yang memakai jaringan.",
+    "ibarat": "Seperti pengendara yang memakai jalan."
+  },
+  {
+    "term": "Aplikasi",
+    "match": [
+      "aplikasi",
+      "application"
+    ],
+    "arti": "Program yang dipakai orang, misalnya browser, WhatsApp, atau game. Satu perangkat bisa menjalankan banyak aplikasi sekaligus.",
+    "ibarat": "Seperti penghuni kamar-kamar di satu rumah."
+  },
+  {
+    "term": "Browser",
+    "match": [
+      "browser"
+    ],
+    "arti": "Aplikasi untuk membuka website, misalnya Chrome atau Firefox. Browser adalah client HTTP.",
+    "ibarat": "Seperti jendela untuk melihat internet."
+  },
+  {
+    "term": "Error / bit error",
+    "match": [
+      "error",
+      "bit error"
+    ],
+    "arti": "Data rusak di perjalanan: ada bit 0 yang berubah jadi 1 atau sebaliknya.",
+    "ibarat": "Seperti tulisan di surat yang luntur kena air."
+  },
+  {
+    "term": "Duplikat",
+    "match": [
+      "duplikat"
+    ],
+    "arti": "Kiriman ganda: data yang sama datang dua kali, biasanya karena dikirim ulang.",
+    "ibarat": "Seperti menerima dua surat yang isinya persis sama."
+  },
+  {
+    "term": "Trafik",
+    "match": [
+      "trafik",
+      "traffic"
+    ],
+    "arti": "Banyaknya data yang lewat di jaringan.",
+    "ibarat": "Seperti jumlah kendaraan di jalan raya."
+  },
+  {
+    "term": "Paralel",
+    "match": [
+      "paralel",
+      "parallel"
+    ],
+    "arti": "Dikerjakan bersamaan, bukan bergantian.",
+    "ibarat": "Seperti beberapa kasir yang melayani bersamaan."
+  },
+  {
+    "term": "Idle",
+    "match": [
+      "idle"
+    ],
+    "arti": "Sedang diam, tidak mengirim apa-apa.",
+    "ibarat": "Seperti mobil yang parkir."
+  },
+  {
+    "term": "Serangan pasif dan aktif",
+    "match": [
+      "pasif",
+      "serangan aktif",
+      "bersifat AKTIF"
+    ],
+    "arti": "Pasif = hanya mengintip/menyalin, tidak mengubah apa pun. Aktif = mengirim, mengubah, atau membanjiri paket.",
+    "ibarat": "Pasif seperti menguping, aktif seperti merebut mikrofon."
+  },
+  {
+    "term": "Database",
+    "match": [
+      "database"
+    ],
+    "arti": "Tempat penyimpanan data yang tertata di server.",
+    "ibarat": "Seperti lemari arsip yang rapi."
+  },
+  {
+    "term": "km dan m/s",
+    "match": [
+      "km",
+      "m/s",
+      "km/s"
+    ],
+    "arti": "km = kilometer = 1.000 meter. m/s = meter per detik (kecepatan). Rumus d_prop butuh jarak dalam meter.",
+    "guna": "Ubah km ke meter sebelum memakai d / s.",
+    "rumus": "meter = km x 1.000",
+    "ibarat": "Jalan 1 km = 1.000 langkah besar 1 meter."
+  },
+  {
+    "term": "Wi-Fi dan Ethernet",
+    "match": [
+      "Wi-Fi",
+      "Ethernet"
+    ],
+    "arti": "Teknologi Link layer. Wi-Fi = tanpa kabel, Ethernet = pakai kabel.",
+    "ibarat": "Wi-Fi seperti bicara lewat udara, Ethernet seperti bicara lewat pipa."
+  }
+]
